@@ -278,3 +278,21 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Shell boot: nasconde l'app dal primo paint finché il content script non
+   avvia l'animazione CRT → Rail → Bloom (o la salta se già vista). */
+html:not(.hx-boot-done):not(.hx-boot) #root {
+  opacity: 0;
+  animation: hx-boot-pending 240ms linear 3500ms forwards;
+}
+
+@keyframes hx-boot-pending {
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not(.hx-boot-done):not(.hx-boot) #root {
+    opacity: 1;
+    animation: none;
+  }
+}

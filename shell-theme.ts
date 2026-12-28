@@ -1159,6 +1159,7 @@ export function mountShellTheme(context: ContentScriptContext): () => void {
     for (const node of bootNodes) node.remove();
     bootNodes = [];
     root.classList.remove("hx-boot");
+    root.classList.add("hx-boot-done");
   };
 
   const maybeBoot = () => {
@@ -1166,8 +1167,10 @@ export function mountShellTheme(context: ContentScriptContext): () => void {
     if (root.getAttribute("data-hx-shell") !== "amber-crt") return;
     booted = true;
     try {
-      if (reduceMotion.matches) return;
-      if (window.sessionStorage.getItem(BOOT_KEY) === "1") return;
+      if (reduceMotion.matches || window.sessionStorage.getItem(BOOT_KEY) === "1") {
+        root.classList.add("hx-boot-done");
+        return;
+      }
       window.sessionStorage.setItem(BOOT_KEY, "1");
     } catch {
       // sessionStorage può non essere disponibile: boot una sola volta comunque.
@@ -1196,8 +1199,9 @@ export function mountShellTheme(context: ContentScriptContext): () => void {
       maybeBoot();
       syncMatrix(true);
     } else {
+      const wasAmber = root.getAttribute("data-hx-shell") === "amber-crt";
       root.removeAttribute("data-hx-shell");
-      clearBoot();
+      if (wasAmber || booted || root.classList.contains("hx-boot")) clearBoot();
       syncMatrix(false);
     }
   };
