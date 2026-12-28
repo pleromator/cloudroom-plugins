@@ -1,0 +1,145 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="styles.css">
+<style>
+.ghost-dot { position:absolute; border-radius:50%; background:var(--accent); }
+.rec-dot { width:8px; height:8px; border-radius:50%; background:var(--error); box-shadow:0 0 10px var(--error); display:inline-block; }
+.rec-ghost { position:absolute; width:8px; height:8px; border-radius:50%; border:1px solid var(--error); }
+.tagmini { position:absolute; top:10px; left:12px; z-index:2; font-size:8px; letter-spacing:.14em; text-transform:uppercase; color:var(--faint); }
+.tagmini b { color:var(--ok); font-weight:700; }
+</style>
+</head><body>
+<div class="page">
+  <div class="specbar"><b>03 · Motivi distintivi + micro-interazioni</b><span>un segno per plugin · movimenti sobri</span></div>
+  <div class="root">
+    <div class="pad">
+      <div class="motif-grid">
+        <div class="motif">
+          <div class="motif-head"><b>Cockpit</b><span>oscilloscopio · Runtime Pulse</span></div>
+          <div class="motif-canvas">
+            <div class="osc-grid"></div>
+            <div class="tagmini"><b>●</b> live · 900ms sweep</div>
+            <div class="scanline" style="top:44%"></div>
+            <svg viewBox="0 0 620 150" style="width:100%;height:100%;position:relative;z-index:1">
+              <path d="M0,108 L40,108 L55,88 L70,108 L100,108 L120,72 L140,108 L170,108 L195,48 L220,108 L255,108 L275,88 L295,108 L330,108 L350,70 L370,108 L400,108 L425,26 L450,108 L485,108 L505,90 L525,108 L560,108 L580,76 L600,108 L620,108" fill="none" stroke="#ffbd45" stroke-width="2"/>
+              <circle cx="425" cy="26" r="4" fill="#ff9519"/>
+              <circle cx="425" cy="26" r="9" fill="none" stroke="#ff9519" opacity=".4"/>
+            </svg>
+            <div style="position:absolute;right:12px;bottom:10px;font-size:8px;letter-spacing:.12em;color:var(--faint)">RUN 1 · TOT 12 · Δ 0</div>
+          </div>
+          <div class="motif-foot"><span>sweep 900ms · solo mentre scansiona</span><span>LED live 1.4s</span></div>
+        </div>
+
+        <div class="motif">
+          <div class="motif-head"><b>Black Box</b><span>nastro · timecode</span></div>
+          <div class="motif-canvas" style="justify-content:flex-start">
+            <div class="tagmini"><span class="rec-dot" style="width:6px;height:6px"></span> rec · 1.4s pulse</div>
+            <div class="tape-row" style="width:100%">
+              <div class="reel"></div>
+              <div class="tape-lines">
+                <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px">
+                  <span class="timecode">20:58:12:07</span>
+                  <span style="font-size:8px;letter-spacing:.12em;color:var(--faint)">TAPE 001 · LOCAL</span>
+                </div>
+                <div style="font-size:9px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">[OK] [thread.idle] KDP Vendite · Turno concluso</div>
+                <div class="tape-line"></div>
+                <div style="font-size:9px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">[INFO] [thread.active] Turno avviato</div>
+                <div class="tape-line"></div>
+                <div style="font-size:9px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">[WARN] [interaction.pending] 1 thread aspetta te</div>
+              </div>
+            </div>
+          </div>
+          <div class="motif-foot"><span>REC dot 1.4s · ticker eventi</span><span>timecode tabulare</span></div>
+        </div>
+
+        <div class="motif">
+          <div class="motif-head"><b>Recon</b><span>reticolo · sweep di scansione</span></div>
+          <div class="motif-canvas">
+            <div class="tagmini"><b>◇</b> target lock</div>
+            <div class="scanline" style="top:58%"></div>
+            <div class="reticle">
+              <div class="ring"></div><div class="center"></div>
+              <span class="mark a"></span><span class="mark b"></span><span class="mark c"></span><span class="mark d"></span>
+            </div>
+            <div style="position:absolute;left:12px;bottom:10px;font-size:8px;letter-spacing:.12em;color:var(--faint)">SCAN 4ms · 0 TARGET</div>
+            <div style="position:absolute;right:12px;top:44%;font-size:8px;letter-spacing:.12em;color:var(--dim)">sweep 1.1s</div>
+          </div>
+          <div class="motif-foot"><span>reticolo + sweep 1.1s</span><span>lock sul target corrente</span></div>
+        </div>
+
+        <div class="motif">
+          <div class="motif-head"><b>Arsenal</b><span>rack · slot di carico</span></div>
+          <div class="motif-canvas">
+            <div class="tagmini"><b>●</b> 4/9 pronti</div>
+            <div class="rack">
+              <div class="slot active"><span class="led"></span><div class="slotbar"><i style="width:88%"></i></div></div>
+              <div class="slot active"><span class="led"></span><div class="slotbar"><i style="width:64%"></i></div></div>
+              <div class="slot active"><span class="led"></span><div class="slotbar"><i style="width:76%"></i></div></div>
+              <div class="slot active"><span class="led"></span><div class="slotbar"><i style="width:52%"></i></div></div>
+              <div class="slot"><span class="led" style="background:var(--faint);box-shadow:none"></span><div class="slotbar"><i style="width:20%;background:var(--faint)"></i></div></div>
+              <div class="slot"><span class="led" style="background:var(--faint);box-shadow:none"></span><div class="slotbar"><i style="width:10%;background:var(--faint)"></i></div></div>
+              <div class="slot"><span class="led" style="background:var(--faint);box-shadow:none"></span><div class="slotbar"><i style="width:0%"></i></div></div>
+              <div class="slot"><span class="led" style="background:var(--faint);box-shadow:none"></span><div class="slotbar"><i style="width:0%"></i></div></div>
+            </div>
+          </div>
+          <div class="motif-foot"><span>slot LED pulse 1.4s</span><span>hover 120ms · barre carico</span></div>
+        </div>
+      </div>
+
+      <div style="margin-top:14px" class="sheet-title"><span>// micro-interazioni</span><span>tutte disattivabili con prefers-reduced-motion</span></div>
+      <div class="motion-row">
+        <div class="motion">
+          <div class="m-title">Boot</div>
+          <div class="m-stage" style="flex-direction:column;gap:3px;align-items:flex-start;padding-left:8px">
+            <span style="font-size:9px;color:var(--dim)">&gt; link stabilito</span>
+            <span style="font-size:9px;color:var(--ink)">&gt; mappa pronta<span class="blink" style="font-size:9px">_</span></span>
+          </div>
+          <div class="m-meta">1× all'apertura · 250ms</div>
+        </div>
+        <div class="motion">
+          <div class="m-title">Cursor</div>
+          <div class="m-stage">
+            <span class="ghost blink ghost1">_</span>
+            <span class="ghost blink" style="opacity:.1">_</span>
+            <span class="blink">_</span>
+          </div>
+          <div class="m-meta">1.2s blink · solo focus</div>
+        </div>
+        <div class="motion">
+          <div class="m-title">LED pulse</div>
+          <div class="m-stage">
+            <span class="ghost-dot" style="width:8px;height:8px;left:58px;opacity:.18;box-shadow:0 0 8px var(--ok);background:var(--ok)"></span>
+            <span class="ghost-dot" style="width:8px;height:8px;left:76px;opacity:.35;box-shadow:0 0 8px var(--ok);background:var(--ok)"></span>
+            <span class="ghost-dot" style="width:8px;height:8px;background:var(--ok);box-shadow:0 0 9px var(--ok)"></span>
+          </div>
+          <div class="m-meta">1.4s · solo attività reale</div>
+        </div>
+        <div class="motion">
+          <div class="m-title">Valore</div>
+          <div class="m-stage" style="gap:8px">
+            <span class="ghost" style="position:static;font-size:11px;color:var(--faint)">15.248</span>
+            <span style="color:var(--accent);font-size:11px">→</span>
+            <span style="font-size:17px;font-weight:800;color:var(--ink)">16.258</span>
+          </div>
+          <div class="m-meta">180ms ease-out</div>
+        </div>
+        <div class="motion">
+          <div class="m-title">Sweep</div>
+          <div class="m-stage" style="flex-direction:column;gap:8px;width:100%;padding:0 8px">
+            <div class="swatch-line"><i style="left:4%"></i></div>
+            <div class="swatch-line"><i style="left:44%"></i></div>
+            <div class="swatch-line"><i style="left:74%"></i></div>
+          </div>
+          <div class="m-meta">900ms linear · 3 fotogrammi</div>
+        </div>
+        <div class="motion">
+          <div class="m-title">Hover riga</div>
+          <div class="m-stage" style="padding:0 8px">
+            <div class="hover-row">KDP Vendite <span style="float:right;color:var(--ink)">ATTIVO</span></div>
+          </div>
+          <div class="m-meta">120ms · bordo sinistro 2px</div>
+        </div>
+      </div>
+      <div class="final-note">Regola: un solo motivo forte per plugin, movimento solo su stato reale o interazione. Niente glow continuo, niente animazioni decorative.</div>
+    </div>
+  </div>
+</div>
+</body></html>

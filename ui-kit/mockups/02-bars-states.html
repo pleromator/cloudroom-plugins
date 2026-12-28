@@ -1,0 +1,113 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="styles.css">
+<style>
+.meter .segments { position:relative; }
+.threshold { position:absolute; top:-4px; bottom:-4px; width:1px; background:var(--dim); opacity:.8; }
+.threshold::after { content:attr(data-label); position:absolute; top:-12px; left:3px; font-size:7px; letter-spacing:.08em; color:var(--faint); white-space:nowrap; }
+.badge-state { margin-bottom:10px; }
+</style>
+</head><body>
+<div class="page">
+  <div class="specbar"><b>02 · Barre / sparkline / stati</b><span>componenti · Hacker UI kit</span></div>
+  <div class="root">
+    <div class="pad">
+      <div class="sheet-grid">
+        <div class="sheet-card">
+          <div class="sheet-title"><span>// barre segmentate</span><span>soglie visibili · colore + simbolo</span></div>
+          <div class="meter">
+            <div class="meter-top"><span class="name">Crediti Cloud · piano pro</span><span class="percent" style="color:var(--ok)">31%</span></div>
+            <div class="segments" data-seg="31" data-tone="ok"><span class="threshold" data-label="soglia 80" style="left:80%"></span></div>
+            <div class="meter-foot"><span>16.258 disponibili</span><span>reset 01/01 · 00:00</span></div>
+          </div>
+          <div class="meter">
+            <div class="meter-top"><span class="name">Limite provider · weekly</span><span class="percent" style="color:var(--warn)">78%</span></div>
+            <div class="segments" data-seg="78" data-tone="warn"><span class="threshold" data-label="soglia 80" style="left:80%"></span></div>
+            <div class="meter-foot"><span>warn · vicino al tetto</span><span>reset 04/01 · 05:51</span></div>
+          </div>
+          <div class="meter">
+            <div class="meter-top"><span class="name">Storage disco · C:</span><span class="percent" style="color:var(--error)">94%</span></div>
+            <div class="segments" data-seg="94" data-tone="error"><span class="threshold" data-label="soglia 90" style="left:90%"></span></div>
+            <div class="meter-foot"><span>err · 12,4 GB liberi</span><span>host DESKTOP-28D7JC8</span></div>
+          </div>
+        </div>
+
+        <div class="sheet-card">
+          <div class="sheet-title"><span>// sparkline custom</span><span>baseline · min/max · ultimo punto</span></div>
+          <div class="spark-card">
+            <div class="spark-head"><span>Crediti · 6h</span><b>16.258</b></div>
+            <svg class="spark-svg" viewBox="0 0 640 96" preserveAspectRatio="none">
+              <g stroke="#241d0b" stroke-width="1" stroke-dasharray="3 5">
+                <line x1="0" y1="16" x2="640" y2="16"/><line x1="0" y1="48" x2="640" y2="48"/><line x1="0" y1="80" x2="640" y2="80"/>
+              </g>
+              <path d="M0,18 L55,22 L110,27 L165,34 L220,42 L275,48 L330,52 L385,61 L440,64 L495,70 L550,76 L605,83 L624,85 L624,96 L0,96 Z" fill="rgba(255,189,69,.08)"/>
+              <path d="M0,18 L55,22 L110,27 L165,34 L220,42 L275,48 L330,52 L385,61 L440,64 L495,70 L550,76 L605,83 L624,85" fill="none" stroke="#ffbd45" stroke-width="2"/>
+              <line x1="624" y1="85" x2="624" y2="96" stroke="#3b2f12"/>
+              <circle cx="624" cy="85" r="4" fill="#ff9519"/><circle cx="624" cy="85" r="8" fill="none" stroke="#ff9519" opacity=".35"/>
+            </svg>
+            <div class="chart-foot"><span>-1.010/h</span><span>min 5.100</span><span>max 16.258</span><span>ultimo 16.258</span></div>
+          </div>
+          <div class="spark-card">
+            <div class="spark-head"><span>Thread in esecuzione · 6h</span><b style="color:var(--ok)">2</b></div>
+            <svg class="spark-svg" viewBox="0 0 640 96" preserveAspectRatio="none">
+              <g stroke="#241d0b" stroke-width="1" stroke-dasharray="3 5">
+                <line x1="0" y1="16" x2="640" y2="16"/><line x1="0" y1="48" x2="640" y2="48"/><line x1="0" y1="80" x2="640" y2="80"/>
+              </g>
+              <path d="M0,76 L80,76 L80,58 L160,58 L160,68 L240,68 L240,42 L320,42 L320,58 L400,58 L400,24 L480,24 L480,72 L560,72 L560,48 L624,48" fill="none" stroke="#a6d96a" stroke-width="2"/>
+              <path d="M0,76 L80,76 L80,58 L160,58 L160,68 L240,68 L240,42 L320,42 L320,58 L400,58 L400,24 L480,24 L480,72 L560,72 L560,48 L624,48 L624,96 L0,96 Z" fill="rgba(166,217,106,.07)"/>
+              <line x1="624" y1="48" x2="624" y2="96" stroke="#3b2f12"/>
+              <circle cx="624" cy="48" r="4" fill="#a6d96a"/><circle cx="624" cy="48" r="8" fill="none" stroke="#a6d96a" opacity=".3"/>
+            </svg>
+            <div class="chart-foot"><span>delta +1</span><span>picco 2</span><span>media 1,2</span><span>ultimo 1</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sheet-grid three" style="margin-top:14px">
+        <div class="sheet-card">
+          <div class="sheet-title"><span>// stato vuoto</span><span>comando utile</span></div>
+          <div class="empty-state">
+            <div class="prompt"><i>&gt;</i> NESSUN SEGNALE<span class="cursor">_</span></div>
+            <p>Nessun repository o workspace configurato in Cloudroom.</p>
+            <div class="cmd"><em>$</em> room-cli recon scan</div>
+            <div style="margin-top:10px"><span class="btn primary">Scansiona</span></div>
+          </div>
+        </div>
+
+        <div class="sheet-card">
+          <div class="sheet-title"><span>// stato errore</span><span>causa + azione</span></div>
+          <div class="errbox">
+            <div class="err-top"><span class="dot" style="color:var(--error)"></span><span>[ERR ] Scansione fallita</span></div>
+            <div class="err-body">EACCES: permesso negato su<br><span style="color:var(--ink)">C:\Users\vashs\Documents\Codex\2026-12-24\s</span></div>
+            <div class="err-action"><span class="btn">Riprova</span><span class="btn">Copia errore</span></div>
+          </div>
+          <div style="margin-top:12px" class="banner" >
+            <span class="dot" style="color:var(--error)"></span>
+            <span style="color:var(--error)">Errore Recon: timeout durante la lettura di 1 workspace.</span>
+          </div>
+          <div class="final-note">L'errore dice sempre: cosa è successo, dove, e il prossimo passo.</div>
+        </div>
+
+        <div class="sheet-card">
+          <div class="sheet-title"><span>// stati di sistema</span><span>feedback coerente</span></div>
+          <div class="syslist">
+            <div class="banner" style="border-color:var(--ok);color:var(--ok);background:rgba(166,217,106,.06)"><span class="dot" style="color:var(--ok)"></span><span>[ OK ] 8 thread archiviati · 8 ambienti rimossi</span></div>
+            <div class="banner" style="border-color:var(--line);color:var(--ink);background:var(--panel2)"><span style="color:var(--accent)">[INFO]</span><span>cache 60s · scansione locale · zero crediti</span></div>
+            <div class="banner" style="border-color:var(--warn);color:var(--warn);background:rgba(255,176,32,.06)"><span>[WARN]</span><span>Limite provider weekly all'80% · reset tra 4 giorni</span></div>
+          </div>
+          <div class="loader"><span style="color:var(--accent)">&gt;</span><span>scansione in corso…</span><span class="scanbar"><i></i></span></div>
+          <div class="final-note">Loading: riga di boot + sweep, non skeleton grigi.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+document.querySelectorAll('.segments').forEach(el => {
+  const pct = Number(el.dataset.seg), tone = el.dataset.tone;
+  const on = Math.round(pct / 100 * 24);
+  const frag = document.createDocumentFragment();
+  for (let i=0;i<24;i++) { const s=document.createElement('span'); s.className='seg'+(i<on?' on '+tone:''); frag.appendChild(s); }
+  const threshold = el.querySelector('.threshold');
+  el.insertBefore(frag, threshold || null);
+});
+</script>
+</body></html>

@@ -1,0 +1,98 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="styles.css"></head><body>
+<div class="page">
+  <div class="specbar"><b>01 · Header + metrica hero</b><span>proposta · Cockpit / Ambra CRT</span></div>
+  <div class="root">
+    <div class="pad">
+      <header class="hx">
+        <div>
+          <div class="eyebrow">// cloudroom noc · terminal 08</div>
+          <h1 class="title">Cockpit<span class="cursor">_</span></h1>
+          <div class="sub">Sala controllo live. Crediti, host, storage e limiti. Eventi in Black Box.</div>
+        </div>
+        <div class="hright">
+          <div class="clock">20:58:12</div>
+          <div class="statusline"><span class="dot" style="color:var(--ok)"></span><span>live</span><span>·</span><span>snap 20:58:10</span></div>
+          <div class="actions">
+            <span class="btn primary">Aggiorna</span><span class="btn">Copia report</span><span class="btn">Scarica .log</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="hero-grid">
+        <section class="hero">
+          <div class="hero-top">
+            <div>
+              <div class="kicker">// crediti disponibili · radar</div>
+              <div class="hero-value"><span class="num">16.258</span><span class="unit">crediti</span></div>
+              <div class="hero-sub">55.000 / 55.000 usati · burn <b>1.010/h</b> · esaurimento <b>~16h</b></div>
+            </div>
+            <span class="tag" style="color:var(--warn)">trend burning</span>
+          </div>
+          <div class="chart-wrap">
+            <svg viewBox="0 0 760 112" preserveAspectRatio="none" aria-label="sparkline crediti">
+              <g stroke="#241d0b" stroke-width="1" stroke-dasharray="3 5">
+                <line x1="0" y1="20" x2="760" y2="20"/><line x1="0" y1="55" x2="760" y2="55"/><line x1="0" y1="90" x2="760" y2="90"/>
+              </g>
+              <path d="M0,22 L70,28 L140,34 L210,45 L280,52 L350,63 L420,67 L490,76 L560,82 L630,88 L700,94 L748,96 L748,112 L0,112 Z" fill="rgba(255,189,69,.08)"/>
+              <path d="M0,22 L70,28 L140,34 L210,45 L280,52 L350,63 L420,67 L490,76 L560,82 L630,88 L700,94 L748,96" fill="none" stroke="#ffbd45" stroke-width="2"/>
+              <line x1="748" y1="96" x2="748" y2="112" stroke="#3b2f12"/>
+              <circle cx="748" cy="96" r="4" fill="#ff9519"/>
+              <circle cx="748" cy="96" r="8" fill="none" stroke="#ff9519" opacity=".35"/>
+              <circle cx="490" cy="76" r="2.5" fill="#ffbd45" opacity=".7"/>
+              <circle cx="700" cy="94" r="2.5" fill="#ffbd45" opacity=".7"/>
+            </svg>
+            <div class="chart-foot"><span>6h window</span><span>campioni 39</span><span>min 5.100</span><span>max 16.258</span><span>soglia allarme 12h</span></div>
+          </div>
+        </section>
+
+        <aside class="side">
+          <div class="mini"><div class="label">Thread</div><div class="val">1 <span class="tiny">/ 12</span></div><div class="meta">1 attivo</div></div>
+          <div class="mini"><div class="label">Host</div><div class="val">1 <span class="tiny">/ 1</span></div><div class="meta" style="color:var(--ok)">online</div></div>
+          <div class="mini">
+            <div class="label">Storage</div>
+            <div><div class="val">71,2 GB</div><div class="bar-track" style="margin-top:4px"><div class="bar-fill" style="width:85%;background:var(--warn)"></div></div></div>
+            <div class="meta">C: 85%</div>
+          </div>
+          <div class="mini"><div class="label">Nodo</div><div class="val">v225</div><div class="meta" style="color:var(--ok)">ok</div></div>
+        </aside>
+      </div>
+
+      <div class="lower">
+        <div class="panel">
+          <div class="panel-head"><span>// runtime pulse</span><span class="cnt">campioni 39 · 73 min</span></div>
+          <div class="pulse-box">
+            <div><div class="kicker">thread in esecuzione</div><div class="big">1</div><div class="tiny">delta +0 · totali 12</div></div>
+            <svg class="spark" viewBox="0 0 240 44" preserveAspectRatio="none">
+              <line x1="0" y1="40" x2="240" y2="40" stroke="#241d0b"/>
+              <path d="M0,32 L12,32 L24,32 L36,20 L48,20 L60,32 L72,32 L84,14 L96,32 L108,32 L120,24 L132,32 L144,32 L156,32 L168,20 L180,32 L192,32 L204,32 L216,32 L228,24 L240,32" fill="none" stroke="#a6d96a" stroke-width="1.8"/>
+              <circle cx="240" cy="32" r="3" fill="#a6d96a"/>
+            </svg>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><span>// limiti provider</span><span class="cnt">codex</span></div>
+          <div style="padding:12px 14px">
+            <div class="meter" style="margin-bottom:10px">
+              <div class="meter-top"><span class="name">Current session</span><span class="percent">0%</span></div>
+              <div class="segments" data-seg="0" data-tone="ok"></div>
+            </div>
+            <div class="meter">
+              <div class="meter-top"><span class="name">Weekly limit</span><span class="percent">31%</span></div>
+              <div class="segments" data-seg="31" data-tone="ok"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-note"><span>hero: 1 numero · 1 trend · 1 soglia</span><span>cockpit → crediti · black box → record/errori · recon → workspace/errori · arsenal → provider pronti</span></div>
+    </div>
+  </div>
+</div>
+<script>
+document.querySelectorAll('.segments').forEach(el => {
+  const pct = Number(el.dataset.seg), tone = el.dataset.tone;
+  const on = Math.round(pct / 100 * 24);
+  for (let i=0;i<24;i++) { const s=document.createElement('span'); s.className='seg'+(i<on?' on '+tone:''); el.appendChild(s); }
+});
+</script>
+</body></html>
