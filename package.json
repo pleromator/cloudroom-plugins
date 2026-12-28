@@ -24,6 +24,16 @@
           "dark": "github-dark",
           "light": "github-light"
         }
+      },
+      {
+        "id": "matrix",
+        "name": "Matrix",
+        "description": "Monocromo ambra Pip-Boy / Fallout CRT.",
+        "css": "./themes/matrix.css",
+        "codeTheme": {
+          "dark": "github-dark",
+          "light": "github-light"
+        }
       }
     ]
   },
