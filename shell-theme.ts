@@ -24,12 +24,43 @@ html[data-hx-shell="amber-crt"] body {
 
 /* Sfondo animato in stile NEXUS//WATCH, in palette Ambra CRT. */
 html[data-hx-shell="amber-crt"] #root,
+html[data-hx-shell="amber-crt"] [data-testid="app-layout-root"] {
+  position: relative;
+  z-index: 1;
+}
+
+html[data-hx-shell="amber-crt"] #root,
 html[data-hx-shell="amber-crt"] [data-testid="app-layout-root"],
 html[data-hx-shell="amber-crt"] [data-sidebar="inset"],
 html[data-hx-shell="amber-crt"] [data-testid="app-layout-content-shell"] {
-  position: relative;
-  z-index: 1;
   background: transparent !important;
+}
+
+/* Mobile: la sidebar chiusa resta sotto l'inset. Se l'inset è trasparente
+   si vede attraverso e sembra sempre aperta: su schermo stretto ridipinge
+   lo stesso sfondo del body, così copre il pannello chiuso. */
+@media (max-width: 767px) {
+  html[data-hx-shell="amber-crt"] [data-sidebar="inset"] {
+    background:
+      radial-gradient(1100px 600px at 15% -10%, rgba(255, 189, 69, 0.10), transparent 60%),
+      radial-gradient(900px 600px at 95% 10%, rgba(255, 149, 25, 0.08), transparent 60%),
+      radial-gradient(800px 500px at 50% 120%, rgba(255, 189, 69, 0.06), transparent 60%),
+      var(--background, var(--canvas, #070803)) !important;
+  }
+}
+
+@media (hover: none), (max-width: 767px) {
+  html[data-hx-shell="amber-crt"] header:has([data-testid="app-page-header-content-row"]) .room-thread-title,
+  html[data-hx-shell="amber-crt"] header .room-thread-title {
+    opacity: 1 !important;
+  }
+}
+
+@media (max-width: 767px) and (pointer: coarse) {
+  html[data-hx-shell="amber-crt"] .room-sidebar-hover-actions-row {
+    height: var(--room-sidebar-row-height-coarse, 2.5rem) !important;
+    min-height: var(--room-sidebar-row-height-coarse, 2.5rem) !important;
+  }
 }
 
 .hx-bg-matrix,
