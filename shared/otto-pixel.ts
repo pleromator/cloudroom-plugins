@@ -10,6 +10,8 @@ export interface PixelOttoArgs {
   widthAttr: string;
   title: string;
   uidBase: string;
+  arms?: unknown;
+  background?: string | null;
 }
 
 const N = 48;
@@ -263,6 +265,7 @@ export function generatePixelOttoSvg(args: PixelOttoArgs): string {
   const accessory = accessoryRoll < 0.3 ? 0 : accessoryRoll < 0.55 ? 1 : accessoryRoll < 0.8 ? 2 : 3;
 
   // ---- Arms (8 tentacles, rasterized thick pixel strokes) ----
+  const armStates = Array.isArray(args.arms) && args.arms.length > 0 ? args.arms : null;
   const spreads = [-17, -12, -7.2, -3.2, 3.2, 7.2, 12, 17];
   const armTraits = Array.from({ length: 8 }, () => ({
     dx: quant(jitter(0.7), 0.5),
@@ -277,7 +280,13 @@ export function generatePixelOttoSvg(args: PixelOttoArgs): string {
   const armsSvg = spreads
     .map((spread, index) => {
       const trait = armTraits[index];
-      const raised = mood === "waiting" && index === 6;
+      const rawArm = armStates ? armStates[index] : null;
+      const armState: Mood = armStates
+        ? rawArm === "working" || rawArm === "waiting" || rawArm === "happy" || rawArm === "error"
+          ? rawArm
+          : "idle"
+        : mood;
+      const raised = armStates ? armState === "waiting" : mood === "waiting" && index === 6;
       const bx = 24 + (index - 3.5) * 3.9 + trait.dx;
       const by = 23.5 + trait.dx * 0.2;
       let tipX = 24 + spread * armSpreadScale + trait.dx * 0.6;
@@ -326,21 +335,21 @@ export function generatePixelOttoSvg(args: PixelOttoArgs): string {
       let dx = 0;
       let dy = 0;
       let duration = 2.6;
-      if (mood === "working") {
+      if (armState === "working") {
         dy = index % 2 === 0 ? -5 : 5;
         duration = 0.9 + (index % 3) * 0.15;
-      } else if (mood === "happy") {
+      } else if (armState === "happy") {
         dx = index < 4 ? -5 : 5;
         dy = -5;
         duration = 0.7 + (index % 2) * 0.15;
-      } else if (mood === "error") {
+      } else if (armState === "error") {
         dy = 5;
         duration = 3.4;
       } else if (raised) {
         dx = 5;
         dy = -5;
         duration = 0.8;
-      } else if (mood === "idle") {
+      } else if (armState === "idle") {
         dx = index < 4 ? -5 : 5;
         duration = 2.4 + index * 0.2;
       } else {
@@ -655,6 +664,9 @@ export function generatePixelOttoSvg(args: PixelOttoArgs): string {
 
   const title = escapeXml(args.title);
   const widthAttr = escapeXml(args.widthAttr);
+  const backgroundSvg = args.background
+    ? `<rect width="240" height="240" fill="${escapeXml(args.background)}"/>`
+    : "";
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${widthAttr}" height="${widthAttr}" viewBox="0 0 240 240" shape-rendering="crispEdges" role="img" aria-label="${title}">
   <title>${title}</title>
@@ -662,6 +674,7 @@ export function generatePixelOttoSvg(args: PixelOttoArgs): string {
   <defs>
     <clipPath id="${id("cloud-clip")}">${maskClipPath(mask)}</clipPath>
   </defs>
+  ${backgroundSvg}
   <g opacity=".55">${gridPaths(baseGrid)}</g>
   <g>
   ${armsSvg}

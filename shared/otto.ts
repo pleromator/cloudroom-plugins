@@ -1,6 +1,7 @@
 // Otto, the Cloudroom cloud-octopus: deterministic, seed-varied SVG generator.
 // Shared by the server (CLI export), the frontend (overlay + studio), and tests.
 import { generatePixelOttoSvg } from "./otto-pixel.ts";
+import { normalizeArmStates } from "./reactions.ts";
 
 export const MOOD_IDS = ["idle", "working", "waiting", "happy", "error"] as const;
 export type Mood = (typeof MOOD_IDS)[number];
@@ -10,6 +11,9 @@ export type MoodOverride = (typeof MOOD_OVERRIDE_IDS)[number];
 
 export const PALETTE_IDS = ["amber", "cyber", "cloud", "ink", "sunset", "matrix", "mono"] as const;
 export type PaletteId = (typeof PALETTE_IDS)[number];
+
+export const ART_STYLE_IDS = ["pixel", "vector"] as const;
+export type ArtStyle = (typeof ART_STYLE_IDS)[number];
 
 export const MOOD_LABELS: Record<Mood, string> = {
   idle: "a riposo",
@@ -130,6 +134,12 @@ export interface OttoOptions {
   mood?: Mood | string;
   animated?: boolean;
   size?: number | string;
+  /** Rendering style. Omitted or "auto" keeps the palette's legacy style. */
+  style?: ArtStyle | "auto";
+  /** Optional per-arm moods (8 slots) so each arm can follow a live thread. */
+  arms?: unknown;
+  /** Optional background fill behind Otto (transparent when omitted). */
+  background?: string | null;
   /** Optional suffix to keep SVG element ids unique when embedding many copies. */
   uid?: string;
 }
@@ -155,6 +165,10 @@ export function normalizeMoodOverride(value: unknown): MoodOverride {
   return typeof value === "string" && (MOOD_OVERRIDE_IDS as readonly string[]).includes(value)
     ? (value as MoodOverride)
     : "auto";
+}
+
+export function normalizeArtStyle(value: unknown): ArtStyle {
+  return value === "vector" ? "vector" : "pixel";
 }
 
 function hashString(value: string): number {
@@ -229,7 +243,13 @@ export function generateOttoSvg(options: OttoOptions = {}): string {
   const jitter = (amount: number) => (rng() * 2 - 1) * amount;
   const title = `Otto, polpo-nuvola — ${MOOD_LABELS[mood]} (${seed})`;
   const widthAttr = typeof size === "number" ? String(size) : size;
-  if (palette.fx === "pixel") {
+  const artStyle: ArtStyle =
+    options.style === "pixel" || options.style === "vector"
+      ? options.style
+      : palette.fx === "pixel"
+        ? "pixel"
+        : "vector";
+  if (artStyle === "pixel") {
     return generatePixelOttoSvg({
       seed,
       mood,
@@ -238,8 +258,14 @@ export function generateOttoSvg(options: OttoOptions = {}): string {
       widthAttr,
       title,
       uidBase,
+      arms: options.arms,
+      background: options.background,
     });
   }
+  const armsInput = normalizeArmStates(options.arms);
+  const backgroundSvg = options.background
+    ? `<rect width="240" height="240" fill="${escapeXml(options.background)}"/>`
+    : "";
   const cyber = palette.fx === "cyber";
   const glow = palette.glow ?? palette.ink;
   const glowAttr = cyber ? ` filter="url(#${id("glow")})"` : "";
@@ -272,15 +298,49 @@ export function generateOttoSvg(options: OttoOptions = {}): string {
   }));
 
   const spreads = [-84, -59, -35, -15, 15, 35, 59, 84];
-  const armRotations = mood === "working" ? 3.4 : mood === "happy" ? 3 : mood === "error" ? 0.8 : 1.2;
-  const armDuration = mood === "working" ? 1.3 : mood === "happy" ? 0.95 : mood === "error" ? 4.4 : 3.6;
 
   const armsSvg = spreads
     .map((spread, index) => {
       const trait = armTraits[index];
       const bx = 120 + (index - 3.5) * 15 + trait.dx;
       const by = 130 + trait.dx * 0.4;
-      const raised = mood === "waiting" && index === 6;
+      const perArmState = armsInput ? (armsInput[index] ?? "idle") : null;
+      const armMood = perArmState ?? mood;
+      const raised = armsInput ? armMood === "waiting" : mood === "waiting" && index === 6;
+      const armRotations = perArmState
+        ? armMood === "working"
+          ? 3.4
+          : armMood === "happy"
+            ? 3
+            : armMood === "error"
+              ? 0.8
+              : raised
+                ? 3
+                : 1.2
+        : mood === "working"
+          ? 3.4
+          : mood === "happy"
+            ? 3
+            : mood === "error"
+              ? 0.8
+              : 1.2;
+      const armDuration = perArmState
+        ? armMood === "working"
+          ? 1.3
+          : armMood === "happy"
+            ? 0.95
+            : armMood === "error"
+              ? 4.4
+              : raised
+                ? 0.9
+                : 3.6
+        : mood === "working"
+          ? 1.3
+          : mood === "happy"
+            ? 0.95
+            : mood === "error"
+              ? 4.4
+              : 3.6;
       let tipX = 120 + spread * armSpreadScale + trait.dx * 0.8;
       let tipY =
         197 - Math.abs(spread) * 0.15 + (index % 2 === 0 ? -2 : 2) + trait.curl * 0.7 + trait.length;
@@ -504,6 +564,7 @@ export function generateOttoSvg(options: OttoOptions = {}): string {
         : ""
     }
   </defs>
+  ${backgroundSvg}
   <ellipse cx="120" cy="212" rx="66" ry="7.5" fill="${cyber ? "#000000" : palette.ink}" opacity="${cyber ? ".28" : ".12"}"/>
   ${
     cyber
@@ -535,4 +596,38 @@ export function generateOttoSvg(options: OttoOptions = {}): string {
   </g>
   ${glitchSvg}
 </svg>`;
+}
+
+export const OTTO_SHEET_WIDTH = 720;
+export const OTTO_SHEET_HEIGHT = 480;
+
+export interface OttoSheetOptions extends Omit<OttoOptions, "mood"> {
+  animated?: boolean;
+}
+
+/** 3x2 sprite sheet with all five moods, for avatar packs and previews. */
+export function generateOttoSheetSvg(options: OttoSheetOptions = {}): string {
+  const seed = normalizeSeed(options.seed);
+  const paletteId = normalizePalette(options.palette);
+  const palette = PALETTES[paletteId];
+  const width = OTTO_SHEET_WIDTH;
+  const height = OTTO_SHEET_HEIGHT;
+  const cells = MOOD_IDS.map((mood, index) => {
+    const col = index % 3;
+    const row = Math.floor(index / 3);
+    const tile = generateOttoSvg({
+      seed,
+      palette: paletteId,
+      style: options.style,
+      mood,
+      animated: options.animated === true,
+      size: 240,
+      uid: `sheet-${mood}-${options.uid ?? ""}`,
+    });
+    return `<g transform="translate(${col * 240} ${row * 240})">${tile}</g>`;
+  }).join("\n");
+  const background = options.background
+    ? `<rect width="${width}" height="${height}" fill="${escapeXml(options.background)}"/>`
+    : "";
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="Otto — ${escapeXml(palette.label)}">${background}${cells}</svg>`;
 }
