@@ -28,7 +28,7 @@ room-cli blackbox events         # eventi live/storico (plugin Black Box)
 
 Registrato dal plugin come tema `amber-crt` (`Ambra CRT`), con variante scura ambra su nero e variante chiara carta calda. Si sceglie in Cloudroom tra i temi installati; se non compare subito, ricarica la finestra.
 
-Il tema include anche lo stile della shell Cloudroom (content script `amber-crt-shell`): top bar a strip di stato, sidebar densa con sezioni flat e thread attivo con barra ambra, chat a registro con righe verticali e tool `[OK]`, composer con prompt `>` e focus ambra, overlay/command palette squadrati, empty state e onboarding in stile terminale. Il boot animato parte una sola volta per sessione e tutto rispetta `prefers-reduced-motion`.
+Il tema include anche lo stile della shell Cloudroom (content script `amber-crt-shell`): top bar a strip di stato, sidebar densa con sezioni flat e thread attivo con barra ambra, chat a registro con righe verticali e tool `[OK]`, composer con prompt `>` e focus ambra, overlay/command palette squadrati, empty state e onboarding in stile terminale. Il boot animato CRT → Rail → Bloom dura 2000 ms, parte una sola volta per sessione e rispetta `prefers-reduced-motion`.
 
 ## Build
 
