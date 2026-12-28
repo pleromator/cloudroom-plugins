@@ -2,7 +2,8 @@
 // Registrato come content script dal plugin Cockpit, attivo solo con il tema
 // plugin:cockpit:amber-crt selezionato (--theme-id = amber-crt).
 
-const BOOT_KEY = "hx-shell-boot-v1";
+const BOOT_KEY = "hx-shell-boot-v2";
+const BOOT_MS = 2000;
 
 const CSS = `
 html[data-hx-shell="amber-crt"] {
@@ -766,23 +767,169 @@ html[data-hx-shell="amber-crt"] [role="dialog"][aria-label="Set up Cloudroom"] b
   box-shadow: none !important;
 }
 
-/* --------------------------------------------------------------- motion */
-.hx-boot-line {
+/* --------------------------------------------------------------- boot */
+/* Sequenza CRT → Rail → Bloom: 2000 ms totali, una volta per sessione. */
+html[data-hx-shell="amber-crt"].hx-boot {
+  --hx-boot-rise: 5px;
+  --hx-boot-glow: 0.75;
+  --hx-boot-content-glow-a: 0.16;
+  --hx-boot-bright: 2;
+  --hx-boot-bloom-peak: 0.7;
+  --hx-boot-bloom-box: 0.72;
+  --hx-boot-bloom-a: 0.22;
+}
+
+.hx-boot-line,
+.hx-boot-bloom,
+.hx-boot-rail {
   position: fixed;
-  inset: 0 0 auto 0;
-  z-index: 2147483647;
-  height: 2px;
-  background: var(--primary);
-  opacity: 0.9;
   pointer-events: none;
-  animation: hx-shell-boot 720ms steps(14, end) 1 both;
+  box-sizing: border-box;
 }
 
-@keyframes hx-shell-boot {
-  from { transform: translateY(0); opacity: 0.9; }
-  to { transform: translateY(100vh); opacity: 0; }
+.hx-boot-line {
+  left: 8%;
+  right: 8%;
+  top: 50%;
+  height: 3px;
+  z-index: 2147483003;
+  background: var(--primary, #ffbd45);
+  box-shadow: 0 0 26px 6px rgba(255, 189, 69, 0.85);
+  transform: translateY(-50%) scaleX(0.4);
+  animation: hx-boot-line 500ms linear 1 both;
 }
 
+@keyframes hx-boot-line {
+  0% { opacity: 0; transform: translateY(-50%) scaleX(0.4); }
+  40% { opacity: 1; transform: translateY(-50%) scaleX(1); }
+  100% { opacity: 0; transform: translateY(-50%) scaleX(1); }
+}
+
+.hx-boot-bloom {
+  inset: 0;
+  z-index: 2147483001;
+  opacity: 0;
+  background: radial-gradient(ellipse at 50% 50%, rgba(255, 189, 69, var(--hx-boot-bloom-a)), transparent 70%);
+  box-shadow: inset 0 0 60px 10px rgba(255, 189, 69, var(--hx-boot-bloom-box));
+  animation: hx-boot-bloom 900ms linear 200ms 1 both;
+}
+
+@keyframes hx-boot-bloom {
+  0% { opacity: 0; }
+  22% { opacity: var(--hx-boot-bloom-peak); }
+  66% { opacity: var(--hx-boot-bloom-peak); }
+  100% { opacity: 0; }
+}
+
+.hx-boot-rail {
+  top: calc(env(safe-area-inset-top, 0px) + 8px);
+  left: 12px;
+  right: 12px;
+  height: 14px;
+  z-index: 2147483002;
+  display: flex;
+  gap: 5px;
+  padding: 3px;
+  border: 1px solid var(--border, #3a3016);
+  background: #0d0e07;
+  opacity: 0;
+  animation: hx-boot-rail 1300ms linear 200ms 1 both;
+}
+
+@keyframes hx-boot-rail {
+  0% { opacity: 0; }
+  23% { opacity: 1; }
+  82% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.hx-boot-rail i {
+  flex: 1;
+  background: #2a230e;
+  animation: hx-boot-seg 192ms linear 1 both;
+}
+
+@keyframes hx-boot-seg {
+  from { background: #2a230e; box-shadow: none; }
+  to { background: var(--primary, #ffbd45); box-shadow: 0 0 8px rgba(255, 189, 69, 0.55); }
+}
+
+.hx-boot-rail i:nth-child(1) { animation-delay: 500ms; }
+.hx-boot-rail i:nth-child(2) { animation-delay: 692ms; }
+.hx-boot-rail i:nth-child(3) { animation-delay: 885ms; }
+.hx-boot-rail i:nth-child(4) { animation-delay: 1077ms; }
+
+html.hx-boot[data-hx-shell="amber-crt"] #root {
+  transform-origin: 50% 50%;
+  animation: hx-boot-crt 600ms cubic-bezier(0.22, 0.8, 0.3, 1) 200ms 1 both;
+}
+
+@keyframes hx-boot-crt {
+  0% { opacity: 0; transform: scaleY(0.02); filter: brightness(var(--hx-boot-bright)); }
+  100% { opacity: 1; transform: scaleY(1); filter: brightness(1); }
+}
+
+html.hx-boot[data-hx-shell="amber-crt"] [data-sidebar="panel"] {
+  animation:
+    hx-boot-side 470ms cubic-bezier(0.22, 0.8, 0.3, 1) 930ms 1 both,
+    hx-boot-side-glow 400ms linear 1400ms 1 both;
+}
+
+@keyframes hx-boot-side {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes hx-boot-side-glow {
+  from { box-shadow: inset 0 0 0 2px rgba(255, 189, 69, var(--hx-boot-glow)); }
+  to { box-shadow: inset 0 0 0 2px rgba(255, 189, 69, 0); }
+}
+
+html.hx-boot[data-hx-shell="amber-crt"] [data-testid="app-layout-content-shell"] {
+  animation:
+    hx-boot-content 530ms cubic-bezier(0.22, 0.8, 0.3, 1) 1070ms 1 both,
+    hx-boot-content-glow 300ms linear 1600ms 1 both;
+}
+
+@keyframes hx-boot-content {
+  from { opacity: 0; transform: translateY(var(--hx-boot-rise)); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes hx-boot-content-glow {
+  from { box-shadow: inset 0 0 20px rgba(255, 189, 69, var(--hx-boot-content-glow-a)); }
+  to { box-shadow: inset 0 0 20px rgba(255, 189, 69, 0); }
+}
+
+@media (max-width: 767px) {
+  html[data-hx-shell="amber-crt"].hx-boot {
+    --hx-boot-rise: 4px;
+    --hx-boot-glow: 0.5;
+    --hx-boot-content-glow-a: 0.12;
+    --hx-boot-bright: 1.4;
+    --hx-boot-bloom-peak: 0.55;
+    --hx-boot-bloom-box: 0.55;
+    --hx-boot-bloom-a: 0.16;
+  }
+  .hx-boot-line { left: 12%; right: 12%; height: 2px; }
+  .hx-boot-rail {
+    top: calc(env(safe-area-inset-top, 0px) + 4px);
+    left: 0;
+    right: 0;
+    height: 5px;
+    padding: 0;
+    gap: 2px;
+    border: 0;
+    background: transparent;
+  }
+  .hx-boot-rail i { animation-duration: 257ms; }
+  .hx-boot-rail i:nth-child(1) { animation-delay: 500ms; }
+  .hx-boot-rail i:nth-child(2) { animation-delay: 757ms; }
+  .hx-boot-rail i:nth-child(3) { animation-delay: 1013ms; }
+  .hx-boot-rail i:nth-child(4) { display: none; }
+}
+
+/* --------------------------------------------------------------- motion */
 @media (prefers-reduced-motion: reduce) {
   html[data-hx-shell="amber-crt"] *,
   html[data-hx-shell="amber-crt"] *::before,
@@ -792,7 +939,6 @@ html[data-hx-shell="amber-crt"] [role="dialog"][aria-label="Set up Cloudroom"] b
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
-  .hx-boot-line { display: none; }
 }
 `;
 
@@ -900,12 +1046,12 @@ export function mountShellTheme(context: ContentScriptContext): () => void {
   style.textContent = CSS;
   document.head.append(style);
 
-  let booted = false;
-  let bootLine: HTMLDivElement | null = null;
-  let bootTimer: number | undefined;
   let raf = 0;
   let disposed = false;
   const pending = new Set<Element>();
+  let booted = false;
+  let bootNodes: HTMLElement[] = [];
+  let bootTimer: number | undefined;
 
   // Sfondo animato: matrix rain + scanline + vignetta, tutto in palette ambra.
   const bgCanvas = document.createElement("canvas");
@@ -1005,6 +1151,43 @@ export function mountShellTheme(context: ContentScriptContext): () => void {
   window.addEventListener("resize", onMatrixResize);
   reduceMotion.addEventListener("change", onMotionChange);
 
+  const clearBoot = () => {
+    if (bootTimer !== undefined) {
+      window.clearTimeout(bootTimer);
+      bootTimer = undefined;
+    }
+    for (const node of bootNodes) node.remove();
+    bootNodes = [];
+    root.classList.remove("hx-boot");
+  };
+
+  const maybeBoot = () => {
+    if (booted || disposed) return;
+    if (root.getAttribute("data-hx-shell") !== "amber-crt") return;
+    booted = true;
+    try {
+      if (reduceMotion.matches) return;
+      if (window.sessionStorage.getItem(BOOT_KEY) === "1") return;
+      window.sessionStorage.setItem(BOOT_KEY, "1");
+    } catch {
+      // sessionStorage può non essere disponibile: boot una sola volta comunque.
+    }
+    root.classList.add("hx-boot");
+    const line = document.createElement("div");
+    line.className = "hx-boot-line";
+    line.setAttribute("aria-hidden", "true");
+    const bloom = document.createElement("div");
+    bloom.className = "hx-boot-bloom";
+    bloom.setAttribute("aria-hidden", "true");
+    const rail = document.createElement("div");
+    rail.className = "hx-boot-rail";
+    rail.setAttribute("aria-hidden", "true");
+    for (let i = 0; i < 4; i++) rail.append(document.createElement("i"));
+    document.body.append(line, bloom, rail);
+    bootNodes = [line, bloom, rail];
+    bootTimer = window.setTimeout(clearBoot, BOOT_MS + 50);
+  };
+
   const syncTheme = () => {
     if (disposed) return;
     const themeId = getComputedStyle(root).getPropertyValue("--theme-id").trim();
@@ -1014,33 +1197,9 @@ export function mountShellTheme(context: ContentScriptContext): () => void {
       syncMatrix(true);
     } else {
       root.removeAttribute("data-hx-shell");
+      clearBoot();
       syncMatrix(false);
     }
-  };
-
-  const maybeBoot = () => {
-    if (booted || disposed) return;
-    if (root.getAttribute("data-hx-shell") !== "amber-crt") return;
-    booted = true;
-    try {
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      if (window.sessionStorage.getItem(BOOT_KEY) === "1") return;
-      window.sessionStorage.setItem(BOOT_KEY, "1");
-    } catch {
-      // sessionStorage può non essere disponibile: boot silenzioso.
-    }
-    bootLine = document.createElement("div");
-    bootLine.className = "hx-boot-line";
-    bootLine.setAttribute("aria-hidden", "true");
-    document.body.append(bootLine);
-    const remove = () => {
-      bootLine?.remove();
-      bootLine = null;
-      if (bootTimer !== undefined) window.clearTimeout(bootTimer);
-      bootTimer = undefined;
-    };
-    bootLine.addEventListener("animationend", remove, { once: true });
-    bootTimer = window.setTimeout(remove, 900);
   };
 
   const flush = () => {
@@ -1110,16 +1269,13 @@ export function mountShellTheme(context: ContentScriptContext): () => void {
       disposed = true;
       observer.disconnect();
       if (raf) window.cancelAnimationFrame(raf);
-      if (bootTimer !== undefined) window.clearTimeout(bootTimer);
-      bootLine?.remove();
-      bootLine = null;
       stopMatrixTimer();
       window.removeEventListener("resize", onMatrixResize);
       reduceMotion.removeEventListener("change", onMotionChange);
       bgCanvas.remove();
       bgVignette.remove();
       bgScanlines.remove();
-      root.classList.remove("hx-boot");
+      clearBoot();
       root.removeAttribute("data-hx-shell");
       style.remove();
       for (const attr of ["data-hx-lang", "data-hx-code-header", "data-hx-tool", "data-hx-empty"]) {
