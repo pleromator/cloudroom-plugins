@@ -39,7 +39,7 @@ Ogni fonte mancante diventa un warning mostrato nel footer, mai un crash del pan
 - `shared/ui.tsx` — Hacker UI Kit condiviso: palette Ambra CRT, header, bottoni, card, pannelli e banner.
 - `shared/format.ts` — tipi, formattazione, allarmi, Credit Radar, Runtime Pulse, report.
 - `themes/amber-crt.css` — tema Ambra CRT: palette, tipografia mono, raggio 0, ombre spente e token semantici.
-- `shell-theme.ts` — content script shell: strip di stato, sidebar densa, chat a registro, composer terminale, overlay squadrati, command palette, empty state/onboarding e boot CRT → Rail → Bloom (2000 ms, una volta per sessione).
+- `shell-theme.ts` — content script shell: strip di stato, sidebar densa, chat a registro, composer terminale, overlay squadrati, command palette, empty state/onboarding e boot CRT → Rail → Bloom (2000 ms, una volta per sessione; il tema nasconde `#root` finché il content script non avvia l'animazione).
 - `test/format.test.ts` — test unitari con `node --test`.
 
 ## Test
