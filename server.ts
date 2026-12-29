@@ -45,6 +45,7 @@ export const configSchema = z.object({
   quips: z.boolean(),
   language: z.enum(LANGUAGE_IDS),
   compact: z.boolean(),
+  lockPosition: z.boolean(),
 });
 export type MascotConfig = z.infer<typeof configSchema>;
 
@@ -67,6 +68,7 @@ const configPatchSchema = z.object({
   quips: z.boolean().optional(),
   language: z.enum(LANGUAGE_IDS).optional(),
   compact: z.boolean().optional(),
+  lockPosition: z.boolean().optional(),
 });
 
 export const rpcContract = defineRpcContract({
@@ -98,6 +100,7 @@ type RawValues = {
   quips?: unknown;
   language?: unknown;
   compact?: unknown;
+  lockPosition?: unknown;
 };
 
 function configFromValues(values: RawValues): MascotConfig {
@@ -111,6 +114,7 @@ function configFromValues(values: RawValues): MascotConfig {
     quips: values.quips !== false,
     language: normalizeLanguage(values.language),
     compact: values.compact === true,
+    lockPosition: values.lockPosition === true,
   };
 }
 
@@ -238,6 +242,12 @@ export default async function plugin(room: RoomPluginApi) {
       type: "boolean",
       label: "Modalità compatta / Compact mode",
       description: "Otto a 48px e sbiadito a riposo. / 48px Otto, faded while idle.",
+      default: false,
+    },
+    lockPosition: {
+      type: "boolean",
+      label: "Blocca posizione / Lock position",
+      description: "Impedisce di trascinare Otto. / Prevents dragging Otto.",
       default: false,
     },
     palette: {
@@ -517,6 +527,7 @@ export default async function plugin(room: RoomPluginApi) {
       { name: "style", summary: "Leggi o imposta lo stile (pixel o vettoriale)", usage: "room-cli mascot style [pixel|vector]" },
       { name: "seed", summary: "Leggi o imposta il seed della forma", usage: "room-cli mascot seed [TESTO]" },
       { name: "lang", summary: "Leggi o imposta la lingua di Otto", usage: "room-cli mascot lang [it|en]" },
+      { name: "lock", summary: "Blocca o sblocca la posizione di Otto", usage: "room-cli mascot lock [on|off]" },
       { name: "silence", summary: "Silenzia le battute automatiche per N minuti", usage: "room-cli mascot silence [MINUTES|off]" },
     ],
     async run(argv, ctx) {
@@ -579,6 +590,7 @@ export default async function plugin(room: RoomPluginApi) {
           const lines = [
             tr.cliCompanion(config.enabled),
             tr.cliPhone(config.showOnMobile),
+            tr.cliLock(config.lockPosition),
             tr.cliPalette(config.palette, paletteLabels(config.language)[config.palette]),
             tr.cliStyle(style, styleLabel(style, tr)),
             tr.cliSeed(config.seed),
@@ -728,6 +740,21 @@ export default async function plugin(room: RoomPluginApi) {
           config = await applyConfig({ language: value });
           tr = getStrings(config.language);
           return jsonResult(args.flags.has("json") ? ["--json"] : [], config, tr.cliLanguageSet(value));
+        }
+
+        if (subcommand === "lock") {
+          const args = parseArgs(rest, [], ["json"], tr);
+          if (args.positionals.length === 0) {
+            return jsonResult(args.flags.has("json") ? ["--json"] : [], config, tr.cliLock(config.lockPosition));
+          }
+          const raw = (args.positionals[0] ?? "").toLowerCase();
+          if (!["on", "off", "true", "false", "1", "0"].includes(raw)) {
+            throw new CliError(tr.cliUsageLock);
+          }
+          const locked = raw === "on" || raw === "true" || raw === "1";
+          config = await applyConfig({ lockPosition: locked });
+          tr = getStrings(config.language);
+          return jsonResult(args.flags.has("json") ? ["--json"] : [], config, tr.cliLockSet(locked));
         }
 
         if (subcommand === "silence") {

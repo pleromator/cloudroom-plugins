@@ -50,6 +50,7 @@ export interface Strings {
   // Overlay / card
   overlayAria: (mood: string) => string;
   dragTitle: string;
+  dragLockedTitle: string;
   close: string;
   openStudio: string;
   hideOtto: string;
@@ -101,6 +102,8 @@ export interface Strings {
   showOnMobileHint: string;
   compactMode: string;
   compactModeHint: string;
+  lockPosition: string;
+  lockPositionHint: string;
   languageLabel: string;
   languageHint: string;
   resetPosition: string;
@@ -141,6 +144,8 @@ export interface Strings {
   cliHelp: string;
   cliCompanion: (visible: boolean) => string;
   cliPhone: (visible: boolean) => string;
+  cliLock: (locked: boolean) => string;
+  cliLockSet: (locked: boolean) => string;
   cliPalette: (id: string, label: string) => string;
   cliStyle: (id: string, label: string) => string;
   cliSeed: (seed: string) => string;
@@ -171,6 +176,7 @@ export interface Strings {
   cliUnknownCommand: (sub: string) => string;
   cliUsageSay: string;
   cliUsageSilence: string;
+  cliUsageLock: string;
   cliEmptySpeech: string;
   cliUnknownState: (kind: string, raw: string, values: string) => string;
 }
@@ -178,6 +184,7 @@ export interface Strings {
 const IT: Strings = {
   overlayAria: (mood) => `Otto, ${mood}. Apri il compagno.`,
   dragTitle: "Otto — trascinami",
+  dragLockedTitle: "Otto — posizione bloccata",
   close: "Chiudi",
   openStudio: "Apri studio",
   hideOtto: "Nascondi Otto",
@@ -228,6 +235,8 @@ const IT: Strings = {
   showOnMobileHint: "Otto appare anche quando apri Cloudroom dal cellulare.",
   compactMode: "Modalità compatta",
   compactModeHint: "Riduce Otto a 48px e lo lascia semi-trasparente a riposo.",
+  lockPosition: "Blocca posizione",
+  lockPositionHint: "Impedisce di trascinare Otto per sbaglio. La posizione resta quella attuale.",
   languageLabel: "Lingua di Otto",
   languageHint: "Battute, pannello e comandi CLI.",
   resetPosition: "Reimposta posizione",
@@ -275,6 +284,7 @@ const IT: Strings = {
     "  room-cli mascot style [pixel|vector]",
     "  room-cli mascot seed [TESTO]",
     "  room-cli mascot lang [it|en]",
+    "  room-cli mascot lock [on|off]",
     "  room-cli mascot silence [MINUTES|off]",
     "",
     "Palette: amber, cyber, cloud, ink, sunset, matrix, mono",
@@ -284,6 +294,8 @@ const IT: Strings = {
   ].join("\n"),
   cliCompanion: (visible) => `Compagno: ${visible ? "visibile" : "nascosto"}`,
   cliPhone: (visible) => `Telefono: ${visible ? "visibile" : "nascosto"}`,
+  cliLock: (locked) => `Posizione: ${locked ? "bloccata" : "libera"}`,
+  cliLockSet: (locked) => `Posizione ${locked ? "bloccata" : "sbloccata"}`,
   cliPalette: (id, label) => `Palette: ${id} (${label})`,
   cliStyle: (id, label) => `Stile: ${id} (${label})`,
   cliSeed: (seed) => `Seed: ${seed}`,
@@ -314,6 +326,7 @@ const IT: Strings = {
   cliUnknownCommand: (sub) => `Comando sconosciuto: ${sub}`,
   cliUsageSay: "Uso: room-cli mascot say <testo...>",
   cliUsageSilence: "Uso: room-cli mascot silence [minuti|off]",
+  cliUsageLock: "Uso: room-cli mascot lock [on|off]",
   cliEmptySpeech: "Otto non ha niente da dire: testo vuoto.",
   cliUnknownState: (kind, raw, values) => `${kind} sconosciuto: "${raw}". Valori: ${values}`,
 };
@@ -321,6 +334,7 @@ const IT: Strings = {
 const EN: Strings = {
   overlayAria: (mood) => `Otto, ${mood}. Open companion.`,
   dragTitle: "Otto — drag me",
+  dragLockedTitle: "Otto — position locked",
   close: "Close",
   openStudio: "Open studio",
   hideOtto: "Hide Otto",
@@ -371,6 +385,8 @@ const EN: Strings = {
   showOnMobileHint: "Otto also appears when you open Cloudroom from your phone.",
   compactMode: "Compact mode",
   compactModeHint: "Shrinks Otto to 48px and fades him out while idle.",
+  lockPosition: "Lock position",
+  lockPositionHint: "Stops Otto from being dragged by accident. He stays where he is.",
   languageLabel: "Otto's language",
   languageHint: "Quips, panel and CLI commands.",
   resetPosition: "Reset position",
@@ -418,6 +434,7 @@ const EN: Strings = {
     "  room-cli mascot style [pixel|vector]",
     "  room-cli mascot seed [TEXT]",
     "  room-cli mascot lang [it|en]",
+    "  room-cli mascot lock [on|off]",
     "  room-cli mascot silence [MINUTES|off]",
     "",
     "Palette: amber, cyber, cloud, ink, sunset, matrix, mono",
@@ -427,6 +444,8 @@ const EN: Strings = {
   ].join("\n"),
   cliCompanion: (visible) => `Companion: ${visible ? "visible" : "hidden"}`,
   cliPhone: (visible) => `Phone: ${visible ? "visible" : "hidden"}`,
+  cliLock: (locked) => `Position: ${locked ? "locked" : "free"}`,
+  cliLockSet: (locked) => `Position ${locked ? "locked" : "unlocked"}`,
   cliPalette: (id, label) => `Palette: ${id} (${label})`,
   cliStyle: (id, label) => `Style: ${id} (${label})`,
   cliSeed: (seed) => `Seed: ${seed}`,
@@ -457,6 +476,7 @@ const EN: Strings = {
   cliUnknownCommand: (sub) => `Unknown command: ${sub}`,
   cliUsageSay: "Usage: room-cli mascot say <text...>",
   cliUsageSilence: "Usage: room-cli mascot silence [minutes|off]",
+  cliUsageLock: "Usage: room-cli mascot lock [on|off]",
   cliEmptySpeech: "Otto has nothing to say: empty text.",
   cliUnknownState: (kind, raw, values) => `Unknown ${kind}: "${raw}". Values: ${values}`,
 };

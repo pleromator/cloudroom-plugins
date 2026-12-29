@@ -393,6 +393,10 @@ function OttoOverlay() {
 
   const handlePointerDown = (event: ReactPointerEvent<HTMLButtonElement>) => {
     if (event.button !== 0) return;
+    if (config?.lockPosition) {
+      draggedRef.current = false;
+      return;
+    }
     const current = position ?? { right: 16, bottom: 16 };
     dragStateRef.current = {
       pointerId: event.pointerId,
@@ -660,7 +664,7 @@ function OttoOverlay() {
       <button
         type="button"
         aria-label={tr.overlayAria(labels[displayMood])}
-        title={tr.dragTitle}
+        title={config.lockPosition ? tr.dragLockedTitle : tr.dragTitle}
         onClick={() => {
           if (draggedRef.current) {
             draggedRef.current = false;
@@ -686,7 +690,7 @@ function OttoOverlay() {
           width: size,
           height: size,
           pointerEvents: "auto",
-          cursor: "grab",
+          cursor: config.lockPosition ? "default" : "grab",
           filter: widgetFilter,
         }}
       >
@@ -1338,6 +1342,12 @@ function StudioPage() {
                   onChange={(next) => void save({ compact: next })}
                   label={tr.compactMode}
                   hint={tr.compactModeHint}
+                />
+                <Toggle
+                  checked={config.lockPosition}
+                  onChange={(next) => void save({ lockPosition: next })}
+                  label={tr.lockPosition}
+                  hint={tr.lockPositionHint}
                 />
               </div>
               <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-1">

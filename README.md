@@ -6,7 +6,7 @@ Otto is a cloud-octopus companion for Cloudroom: a draggable floating React over
 
 - **Live companion overlay**: eight arms follow up to eight live threads (waiting raises an arm, working moves, errors droop), and each active thread keeps its arm while it runs. Click Otto to open a card with clickable waiting/error/working threads and a 1-hour silence toggle. Speech bubbles from `mascot_say` are clickable and jump to their thread.
 - **Contextual reactions**: server-side bubbles react to `thread.failed`, `interaction.pending`, `thread.idle` and low Cloud Credits (checked every 5 minutes, at most one warning per 12 hours). Automatic quips respect the silence mode (DND) and an 8-second cooldown.
-- **Less invasive**: compact 48px mode, fade when idle, drag with corner snap, and a "Reimposta posizione" button in the studio. Mobile visibility is controlled by the `showOnMobile` setting (default off).
+- **Less invasive**: compact 48px mode, fade when idle, drag with corner snap, a "Blocca posizione" toggle, and a "Reimposta posizione" button in the studio. Mobile visibility is controlled by the `showOnMobile` setting (default off).
 - **Studio**: palette, art style, mood, seed, language, behavior toggles, real-size 86px/48px previews, transparent background toggle, export at 256/512/1024/2048px as SVG/PNG, plus a five-mood sprite sheet in SVG/PNG.
 - **Languages**: Italian (default) and English for quips, overlay/studio UI, event bubbles, and CLI output.
 - **CLI and agent tool**: `room-cli mascot` commands and `mascot_say` for agents.
@@ -49,10 +49,12 @@ room-cli mascot palette sunset
 room-cli mascot style vector
 room-cli mascot seed polpo-42
 room-cli mascot lang en
+room-cli mascot lock on
+room-cli mascot lock off
 room-cli mascot silence 60
 room-cli mascot silence off
 ```
 
 ## Notes
 
-Otto's expression follows `experimental_useSidebarThreads`: waiting when a thread needs input, error when a thread failed, working while agents run, happy when a thread finished unread, idle otherwise. Each arm maps to a live thread's state. The studio and overlay update in realtime through `mascot:changed`, `mascot:bubble`, and `mascot:silence` signals. The overlay is draggable and remembers its position per plugin id in `localStorage`; the studio's reset button clears it. Silent mode is stored in the plugin key-value store (`silentUntil`).
+Otto's expression follows `experimental_useSidebarThreads`: waiting when a thread needs input, error when a thread failed, working while agents run, happy when a thread finished unread, idle otherwise. Each arm maps to a live thread's state. The studio and overlay update in realtime through `mascot:changed`, `mascot:bubble`, and `mascot:silence` signals. The overlay is draggable (unless `lockPosition` is on) and remembers its position per plugin id in `localStorage`; the studio's reset button clears it. Silent mode is stored in the plugin key-value store (`silentUntil`).
