@@ -383,6 +383,22 @@ export function generatePixelOttoSvg(args: PixelOttoArgs): string {
       ],
       ink,
     );
+  } else if (mood === "idle") {
+    // Resting: eyes gently closed.
+    paintPoints(
+      face,
+      [
+        [18, 21],
+        [19, 22],
+        [20, 22],
+        [21, 21],
+        [26, 21],
+        [27, 22],
+        [28, 22],
+        [29, 21],
+      ],
+      ink,
+    );
   } else if (mood === "error") {
     for (const x0 of [17, 27]) {
       paintPoints(

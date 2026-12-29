@@ -410,6 +410,11 @@ export function generateOttoSvg(options: OttoOptions = {}): string {
     const arc = (cx: number) =>
       `<path d="M ${round(cx - 11)} ${round(eyeY + 3)} Q ${round(cx)} ${round(eyeY - 12)} ${round(cx + 11)} ${round(eyeY + 3)}" fill="none" stroke="${palette.ink}" stroke-width="6" stroke-linecap="round"/>`;
     eyesSvg = `${arc(leftEyeX)}${arc(rightEyeX)}`;
+  } else if (mood === "idle") {
+    // Resting: eyes gently closed.
+    const arc = (cx: number) =>
+      `<path d="M ${round(cx - 9.5)} ${round(eyeY - 4)} Q ${round(cx)} ${round(eyeY + 8)} ${round(cx + 9.5)} ${round(eyeY - 4)}" fill="none" stroke="${palette.ink}" stroke-width="6" stroke-linecap="round"/>`;
+    eyesSvg = `${arc(leftEyeX)}${arc(rightEyeX)}`;
   } else if (mood === "error") {
     const cross = (cx: number) =>
       `<path d="M ${round(cx - 8.5)} ${round(eyeY - 8.5)} L ${round(cx + 8.5)} ${round(eyeY + 8.5)} M ${round(cx + 8.5)} ${round(eyeY - 8.5)} L ${round(cx - 8.5)} ${round(eyeY + 8.5)}" fill="none" stroke="${palette.ink}" stroke-width="5.5" stroke-linecap="round"/>`;

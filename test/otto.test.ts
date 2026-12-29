@@ -39,6 +39,18 @@ test("animated SVG carries its own scoped CSS and honors reduced motion", () => 
   assert.doesNotMatch(still, /<style>/);
 });
 
+test("idle Otto rests with closed eyes in both art styles", () => {
+  const vectorIdle = generateOttoSvg({ seed: "otto", style: "vector", palette: "cloud", mood: "idle", animated: true });
+  const vectorWorking = generateOttoSvg({ seed: "otto", style: "vector", palette: "cloud", mood: "working", animated: true });
+  assert.doesNotMatch(vectorIdle, /class="otto-cursor-/);
+  assert.match(vectorWorking, /class="otto-cursor-/);
+
+  const pixelIdle = generateOttoSvg({ seed: "otto", style: "pixel", palette: "amber", mood: "idle", animated: false });
+  const pixelWorking = generateOttoSvg({ seed: "otto", style: "pixel", palette: "amber", mood: "working", animated: false });
+  assert.ok(pixelIdle.includes("M95 110h10v5h-10z"), "pixel idle should draw closed-eye arcs");
+  assert.ok(pixelWorking.includes("M90 95h20v5h-20z"), "pixel working should keep open eyes");
+});
+
 test("seed changes the drawing but not the identity", () => {
   const a = generateOttoSvg({ seed: "polpo-42", mood: "idle", animated: false });
   const b = generateOttoSvg({ seed: "nuvola-7", mood: "idle", animated: false });
