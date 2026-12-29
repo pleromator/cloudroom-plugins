@@ -36,6 +36,7 @@ Plugin personali installati dai repo pubblici:
 - https://github.com/pleromator/room-plugin-cockpit
 - https://github.com/pleromator/room-plugin-mascot
 - https://github.com/pleromator/room-plugin-recon
+- https://github.com/pleromator/room-plugin-scope
 
 ## Cosa non viene copiato
 
