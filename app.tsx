@@ -37,6 +37,7 @@ import { pickQuip } from "./shared/quips";
 import { getStrings, moodLabels, normalizeLanguage, paletteLabels, type Strings } from "./shared/i18n";
 import { assignArmStates } from "./shared/reactions";
 import { isMobileDevice } from "./shared/viewport";
+import { hideThreadToasts } from "./shared/toast";
 
 const MOOD_TONE: Record<Mood, string> = {
   idle: "#94a3b8",
@@ -244,6 +245,8 @@ function OttoOverlay() {
     moved: boolean;
   } | null>(null);
   const draggedRef = useRef(false);
+
+  useEffect(() => hideThreadToasts(), []);
 
   const size = config?.compact ? 48 : 86;
   const artStyle = normalizeArtStyle(config?.artStyle);

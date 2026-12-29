@@ -12,6 +12,7 @@ import {
 import { MOOD_QUIPS, MOOD_QUIPS_BY_LANGUAGE, pickQuip } from "../shared/quips.ts";
 import { assignArmStates, buildArmStates, normalizeArmStates, threadMood, type ThreadLike } from "../shared/reactions.ts";
 import { isMobileDevice } from "../shared/viewport.ts";
+import { isThreadToastTitle } from "../shared/toast.ts";
 import { LANGUAGE_IDS, STRINGS, getStrings, moodLabels, normalizeLanguage, paletteLabels } from "../shared/i18n.ts";
 import { creditsRemaining, isLowCredits } from "../shared/credits.ts";
 
@@ -242,4 +243,11 @@ test("active threads keep their arm across updates", () => {
   assert.equal(eight.slots.t8, undefined);
   const rotated = assignArmStates(overflow.slice(1), eight.slots);
   assert.equal(rotated.slots.t8, 0);
+});
+
+test("thread restore and archive toasts are the only hidden ones", () => {
+  assert.equal(isThreadToastTitle("Restored"), true);
+  assert.equal(isThreadToastTitle(" Archived "), true);
+  assert.equal(isThreadToastTitle("Cloudroom is up to date"), false);
+  assert.equal(isThreadToastTitle(""), false);
 });
