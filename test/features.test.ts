@@ -247,6 +247,7 @@ test("active threads keep their arm across updates", () => {
 
 test("thread restore and archive toasts are the only hidden ones", () => {
   assert.equal(isThreadToastTitle("Restored"), true);
+  assert.equal(isThreadToastTitle("Archiving…"), true);
   assert.equal(isThreadToastTitle(" Archived "), true);
   assert.equal(isThreadToastTitle("Cloudroom is up to date"), false);
   assert.equal(isThreadToastTitle(""), false);
