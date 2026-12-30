@@ -1,9 +1,8 @@
-// Cockpit — NOC per Cloudroom: snapshot live di sistema, crediti, limiti provider, RPC e CLI.
+// Cockpit — NOC per Cloudroom: snapshot live di sistema, limiti provider, thread, RPC e CLI.
 import { defineRpcContract, type RoomPluginApi } from "@cloudroom-dev/plugin-sdk";
 import { z } from "zod";
 import {
   buildActivityPulse,
-  buildCreditRadar,
   formatReport,
   type CockpitCloud,
   type CockpitHost,
@@ -56,9 +55,6 @@ const cloudSchema: z.ZodType<CockpitCloud> = z.object({
   signedIn: z.boolean(),
   accountEmail: z.string().nullable(),
   plan: z.string().nullable(),
-  credits: z.number().nullable(),
-  creditsLimit: z.number().nullable(),
-  extraCredits: z.number().nullable(),
   syncState: z.string().nullable(),
   syncIssue: z.string().nullable(),
   macAccessLevel: z.string().nullable(),
@@ -66,22 +62,8 @@ const cloudSchema: z.ZodType<CockpitCloud> = z.object({
 
 const telemetrySampleSchema: z.ZodType<TelemetrySample> = z.object({
   at: z.number(),
-  credits: z.number().nullable(),
-  creditsLimit: z.number().nullable(),
-  extraCredits: z.number().nullable(),
   running: z.number().nullable(),
   total: z.number().nullable(),
-});
-
-const radarSchema = z.object({
-  remaining: z.number().nullable(),
-  extraRemaining: z.number().nullable(),
-  burnPerHour: z.number().nullable(),
-  etaHours: z.number().nullable(),
-  trend: z.enum(["burning", "steady", "exhausted", "unknown"]),
-  windowMinutes: z.number(),
-  sampleCount: z.number(),
-  samples: z.array(telemetrySampleSchema),
 });
 
 const pulseSchema = z.object({
@@ -103,7 +85,6 @@ export const snapshotSchema: z.ZodType<CockpitSnapshot> = z.object({
   storage: storageSchema,
   cloud: cloudSchema,
   threads: z.object({ total: z.number().nullable(), running: z.number().nullable() }),
-  radar: radarSchema,
   pulse: pulseSchema,
   warnings: z.array(z.string()),
 });
@@ -197,14 +178,13 @@ export default async function plugin(room: RoomPluginApi) {
     }
 
     const warnings: string[] = [];
-    const [versionRes, usageRes, storageRes, hostsRes, cloudStatusRes, cloudUsageRes, totalRes, runningRes] =
+    const [versionRes, usageRes, storageRes, hostsRes, cloudStatusRes, totalRes, runningRes] =
       await Promise.all([
         attempt("Versione", warnings, null, () => room.sdk.system.version(), 2500),
         attempt("Limiti provider", warnings, null, () => room.sdk.system.usageLimits(), 3500),
         attempt("Spazio disco", warnings, null, () => room.sdk.system.worktreeStorage({ includeUsage: true }), 3500),
         attempt("Host", warnings, null, () => room.sdk.hosts.list(), 2500),
         attempt("Stato Cloud", warnings, null, () => room.sdk.cloudroom.status(), 2500),
-        attempt("Crediti Cloud", warnings, null, () => room.sdk.cloudroom.usage(), 3500),
         attempt("Conteggio thread", warnings, null, () => room.sdk.threads.count(), 2000),
         attempt("Thread in esecuzione", warnings, null, () => room.sdk.threads.listRunning(), 2000),
       ]);
@@ -274,10 +254,7 @@ export default async function plugin(room: RoomPluginApi) {
       ready: Boolean(cloudStatusRes?.ready),
       signedIn: Boolean(cloudStatusRes?.account) && !cloudStatusRes?.signedOut,
       accountEmail: cloudStatusRes?.account?.email ?? null,
-      plan: cloudUsageRes?.plan ?? null,
-      credits: typeof cloudUsageRes?.credits === "number" ? cloudUsageRes.credits : null,
-      creditsLimit: typeof cloudUsageRes?.credits_limit === "number" ? cloudUsageRes.credits_limit : null,
-      extraCredits: typeof cloudUsageRes?.extra_credits === "number" ? cloudUsageRes.extra_credits : null,
+      plan: cloudStatusRes?.plan ?? null,
       syncState: cloudStatusRes?.sync?.state ?? null,
       syncIssue: cloudStatusRes?.sync?.issue ?? null,
       macAccessLevel: cloudStatusRes?.macAccessLevel ?? null,
@@ -295,9 +272,6 @@ export default async function plugin(room: RoomPluginApi) {
         ...samples,
         {
           at: collectedAt,
-          credits: cloud.credits,
-          creditsLimit: cloud.creditsLimit,
-          extraCredits: cloud.extraCredits,
           running: threads.running,
           total: threads.total,
         },
@@ -307,7 +281,6 @@ export default async function plugin(room: RoomPluginApi) {
         .sort((a, b) => a.at - b.at);
       void persistSamples();
     }
-    const radar = buildCreditRadar(samples, cloud, collectedAt);
     const pulse = buildActivityPulse(samples, collectedAt);
 
     const snapshot: CockpitSnapshot = {
@@ -318,7 +291,6 @@ export default async function plugin(room: RoomPluginApi) {
       storage,
       cloud,
       threads,
-      radar,
       pulse,
       warnings,
     };
@@ -336,13 +308,14 @@ export default async function plugin(room: RoomPluginApi) {
     "Uso:",
     "  room-cli cockpit status [--json]",
     "",
-    "Status: nodo, thread, host, storage, crediti Cloud, Credit Radar, Runtime Pulse, limiti provider e allarmi.",
+    "Status: nodo, thread, host, storage, piano Cloud, Runtime Pulse, limiti provider e allarmi.",
+    "Crediti, burn ed ETA sono in Credit Scope: room-cli scope status.",
     "Lo storico eventi è in Black Box: room-cli blackbox status|events|search|export.",
   ].join("\n");
 
   room.cli.register({
     name: "cockpit",
-    summary: "Cockpit NOC: stato live di sistema, host, storage, crediti, radar, limiti provider e allarmi",
+    summary: "Cockpit NOC: stato live di sistema, host, storage, limiti provider e allarmi",
     commands: [
       { name: "status", summary: "Stampa il report NOC", usage: "room-cli cockpit status [--json]" },
     ],
