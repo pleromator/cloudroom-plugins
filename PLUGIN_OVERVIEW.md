@@ -1,6 +1,6 @@
 # Cockpit — panoramica
 
-Cockpit è un plugin Cloudroom che aggiunge un pannello NOC live in stile terminale ambra e il tema **Ambra CRT**.
+Cockpit è un plugin Cloudroom che aggiunge un pannello NOC live in stile terminale ambra. Tema, boot, effetti e shell restyle sono in **Ambra Studio**.
 
 ## Confini con gli altri plugin
 
@@ -12,7 +12,6 @@ Cockpit è un plugin Cloudroom che aggiunge un pannello NOC live in stile termin
 ## Registrazioni
 
 - **Nav panel** `cockpit` (`path: "cockpit"`, icona `ChartColumn`): pannello principale.
-- **Tema** `amber-crt`: `themes/amber-crt.css`, `codeTheme` dark `github-dark` / light `github-light`.
 - **RPC** `cockpit_get` (snapshot con cache 20s).
 - **CLI** `room-cli cockpit status [--json]`.
 - **Storage KV** `telemetry_samples`: campioni telemetria per Credit Radar e Runtime Pulse (max 600, retention 48h, intervallo minimo 15s tra campioni). La chiave legacy `events` viene rimossa all'avvio.
@@ -38,8 +37,6 @@ Ogni fonte mancante diventa un warning mostrato nel footer, mai un crash del pan
 - `app.tsx` — pannello terminale ambra con Hacker UI Kit condiviso.
 - `shared/ui.tsx` — Hacker UI Kit condiviso: palette Ambra CRT, header, bottoni, card, pannelli e banner.
 - `shared/format.ts` — tipi, formattazione, allarmi, Credit Radar, Runtime Pulse, report.
-- `themes/amber-crt.css` — tema Ambra CRT: palette, tipografia mono, raggio 0, ombre spente e token semantici.
-- `shell-theme.ts` — content script shell: strip di stato, sidebar densa, chat a registro, composer terminale, overlay squadrati, command palette, empty state/onboarding e boot CRT → Rail → Bloom (2000 ms, una volta per sessione; il tema nasconde `#root` finché il content script non avvia l'animazione).
 - `test/format.test.ts` — test unitari con `node --test`.
 
 ## Test
