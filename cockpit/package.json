@@ -1,6 +1,6 @@
 {
   "name": "room-plugin-cockpit",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "engines": {
     "room": ">=225.0",
@@ -8,7 +8,7 @@
   },
   "room": {
     "name": "Cockpit",
-    "description": "NOC live per Cloudroom: thread, host, storage, crediti, radar e limiti provider.",
+    "description": "NOC live per Cloudroom: thread, host, storage, limiti provider e allarmi.",
     "branding": {
       "icon": "ChartColumn"
     },

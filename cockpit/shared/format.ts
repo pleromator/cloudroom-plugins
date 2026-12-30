@@ -45,9 +45,6 @@ export interface CockpitCloud {
   signedIn: boolean;
   accountEmail: string | null;
   plan: string | null;
-  credits: number | null;
-  creditsLimit: number | null;
-  extraCredits: number | null;
   syncState: string | null;
   syncIssue: string | null;
   macAccessLevel: string | null;
@@ -60,24 +57,8 @@ export interface CockpitThreadCounts {
 
 export interface TelemetrySample {
   at: number;
-  credits: number | null;
-  creditsLimit: number | null;
-  extraCredits: number | null;
   running: number | null;
   total: number | null;
-}
-
-export type CreditTrend = "burning" | "steady" | "exhausted" | "unknown";
-
-export interface CreditRadar {
-  remaining: number | null;
-  extraRemaining: number | null;
-  burnPerHour: number | null;
-  etaHours: number | null;
-  trend: CreditTrend;
-  windowMinutes: number;
-  sampleCount: number;
-  samples: TelemetrySample[];
 }
 
 export interface ActivityPulse {
@@ -99,7 +80,6 @@ export interface CockpitSnapshot {
   storage: CockpitStorage;
   cloud: CockpitCloud;
   threads: CockpitThreadCounts;
-  radar: CreditRadar;
   pulse: ActivityPulse;
   warnings: string[];
 }
@@ -176,21 +156,7 @@ export function formatReset(iso: string | null | undefined, now = Date.now()): s
   return sameDay ? clock : `${pad(date.getDate())}/${pad(date.getMonth() + 1)} ${clock}`;
 }
 
-export function creditsUsedPercent(cloud: CockpitCloud): number | null {
-  if (cloud.credits === null || cloud.creditsLimit === null || cloud.creditsLimit <= 0) return null;
-  return Math.max(0, Math.round((cloud.credits / cloud.creditsLimit) * 100));
-}
-
-export const RADAR_MAX_WINDOW_MS = 6 * 3600_000;
-export const RADAR_MIN_SPAN_MS = 20_000;
-
-export function formatDuration(hours: number | null | undefined): string {
-  if (hours === null || hours === undefined || !Number.isFinite(hours) || hours < 0) return "n/d";
-  if (hours < 1 / 60) return "< 1 min";
-  if (hours < 1) return `~${Math.round(hours * 60)} min`;
-  if (hours < 48) return `~${Math.round(hours)} h`;
-  return `~${(hours / 24).toFixed(1).replace(".", ",")} g`;
-}
+export const PULSE_MAX_WINDOW_MS = 6 * 3600_000;
 
 export function downsample<T>(values: T[], maxPoints: number): T[] {
   if (maxPoints <= 0 || values.length === 0) return [];
@@ -217,86 +183,12 @@ export function formatSparkline(values: number[]): string {
     .join("");
 }
 
-export function sampleAvailableCredits(sample: TelemetrySample): number | null {
-  if (sample.credits !== null && sample.creditsLimit !== null) {
-    return Math.max(0, sample.creditsLimit - sample.credits) + (sample.extraCredits ?? 0);
-  }
-  if (sample.extraCredits !== null) return Math.max(0, sample.extraCredits);
-  return null;
-}
-
-export function buildCreditRadar(
-  rawSamples: TelemetrySample[],
-  cloud: CockpitCloud,
-  now = Date.now(),
-): CreditRadar {
-  const sorted = rawSamples
-    .filter((sample) => Number.isFinite(sample.at))
-    .slice()
-    .sort((a, b) => a.at - b.at);
-  const cutoff = now - RADAR_MAX_WINDOW_MS;
-  const recent = sorted.filter((sample) => sample.at >= cutoff && sample.at <= now + 60_000 + 12 * 3600_000);
-  let creditSamples = recent.filter((sample) => sampleAvailableCredits(sample) !== null);
-  for (let index = creditSamples.length - 1; index > 0; index -= 1) {
-    const current = sampleAvailableCredits(creditSamples[index]!) ?? 0;
-    const previous = sampleAvailableCredits(creditSamples[index - 1]!) ?? 0;
-    if (current > previous) {
-      creditSamples = creditSamples.slice(index);
-      break;
-    }
-  }
-
-  let burnPerHour: number | null = null;
-  let spanMs = 0;
-  if (creditSamples.length >= 2) {
-    const first = creditSamples[0]!;
-    const last = creditSamples[creditSamples.length - 1]!;
-    spanMs = last.at - first.at;
-    if (spanMs >= RADAR_MIN_SPAN_MS) {
-      const firstAvailable = sampleAvailableCredits(first) ?? 0;
-      const lastAvailable = sampleAvailableCredits(last) ?? 0;
-      const delta = Math.max(0, firstAvailable - lastAvailable);
-      burnPerHour = delta / (spanMs / 3600_000);
-    }
-  }
-
-  const extraRemaining = cloud.extraCredits ?? null;
-  const remaining =
-    cloud.creditsLimit !== null && cloud.credits !== null
-      ? Math.max(0, cloud.creditsLimit - cloud.credits) + (cloud.extraCredits ?? 0)
-      : extraRemaining;
-
-  let trend: CreditTrend = "unknown";
-  let etaHours: number | null = null;
-  if (remaining !== null && remaining <= 0) {
-    trend = "exhausted";
-  } else if (burnPerHour !== null) {
-    if (burnPerHour > 0.5) {
-      trend = "burning";
-      etaHours = remaining !== null ? remaining / burnPerHour : null;
-    } else {
-      trend = "steady";
-    }
-  }
-
-  return {
-    remaining,
-    extraRemaining,
-    burnPerHour,
-    etaHours,
-    trend,
-    windowMinutes: Math.round(spanMs / 60_000),
-    sampleCount: recent.length,
-    samples: downsample(recent, 60),
-  };
-}
-
 export function buildActivityPulse(rawSamples: TelemetrySample[], now = Date.now()): ActivityPulse {
   const sorted = rawSamples
     .filter((sample) => Number.isFinite(sample.at))
     .slice()
     .sort((a, b) => a.at - b.at);
-  const cutoff = now - RADAR_MAX_WINDOW_MS;
+  const cutoff = now - PULSE_MAX_WINDOW_MS;
   const recent = sorted.filter((sample) => sample.at >= cutoff);
   const running = recent.map((sample) => sample.running).filter((value): value is number => value !== null);
   const total = recent.map((sample) => sample.total).filter((value): value is number => value !== null);
@@ -379,41 +271,6 @@ export function computeAlerts(snapshot: CockpitSnapshot | null, live: LiveSummar
     });
   }
 
-  const used = creditsUsedPercent(snapshot.cloud);
-  if (used !== null && used >= 100) {
-    const extra = snapshot.cloud.extraCredits ?? 0;
-    alerts.push({
-      level: extra > 0 ? "warn" : "error",
-      code: "cloud.credits",
-      title: extra > 0 ? "Crediti Cloud del piano esauriti" : "Crediti Cloud esauriti",
-      detail: extra > 0 ? `Restano ${formatInt(extra)} crediti extra` : "Ricarica per continuare i thread Cloud",
-    });
-  } else if (used !== null && used >= 85) {
-    alerts.push({
-      level: "warn",
-      code: "cloud.credits",
-      title: `Crediti Cloud al ${used}%`,
-      detail: snapshot.cloud.extraCredits ? `Extra disponibili: ${formatInt(snapshot.cloud.extraCredits)}` : undefined,
-    });
-  }
-
-  if (
-    snapshot.radar &&
-    snapshot.radar.trend === "burning" &&
-    snapshot.radar.etaHours !== null &&
-    snapshot.radar.etaHours <= 12
-  ) {
-    alerts.push({
-      level: "warn",
-      code: "cloud.burn",
-      title: `Crediti in esaurimento tra ${formatDuration(snapshot.radar.etaHours)}`,
-      detail:
-        snapshot.radar.burnPerHour !== null
-          ? `Burn ${formatInt(snapshot.radar.burnPerHour)}/h · restano ${formatInt(snapshot.radar.remaining)}`
-          : undefined,
-    });
-  }
-
   for (const usage of snapshot.usage) {
     for (const window of usage.windows) {
       if (window.usedPercent >= 90) {
@@ -477,26 +334,6 @@ export function formatReport(snapshot: CockpitSnapshot, live?: LiveSummary): str
       snapshot.storage.low ? " · BASSO" : ""
     }${snapshot.storage.computerName ? ` · ${snapshot.storage.computerName}` : ""}`,
   );
-
-  const creditsPct = creditsUsedPercent(snapshot.cloud);
-  if (creditsPct !== null) {
-    lines.push(
-      `CREDITI    ${formatInt(snapshot.cloud.credits)} / ${formatInt(snapshot.cloud.creditsLimit)} usati (${creditsPct}%)`,
-    );
-  } else {
-    lines.push("CREDITI    n/d");
-  }
-
-  if (snapshot.radar) {
-    const radar = snapshot.radar;
-    const burn = radar.burnPerHour !== null ? `${formatInt(radar.burnPerHour)}/h` : "in raccolta";
-    const eta = radar.etaHours !== null ? ` · esaurimento ${formatDuration(radar.etaHours)}` : "";
-    const remainSeries = radar.samples
-      .map((sample) => sampleAvailableCredits(sample))
-      .filter((value): value is number => value !== null);
-    const spark = formatSparkline(remainSeries);
-    lines.push(`RADAR      restano ${formatInt(radar.remaining)} · burn ${burn}${eta} · trend ${radar.trend}${spark ? ` · ${spark}` : ""}`);
-  }
 
   if (snapshot.pulse) {
     const pulse = snapshot.pulse;

@@ -12,16 +12,12 @@ import type { PluginSidebarThread } from "@cloudroom-dev/plugin-sdk/app";
 import type { rpcContract } from "./server";
 import {
   computeAlerts,
-  creditsUsedPercent,
   formatBytes,
   formatClock,
   formatDay,
-  formatDuration,
-  formatInt,
   formatReport,
   formatReset,
   levelTag,
-  sampleAvailableCredits,
   type CockpitAlert,
   type CockpitLevel,
   type CockpitSnapshot,
@@ -158,25 +154,7 @@ function CockpitPage() {
   const alerts = useMemo(() => computeAlerts(snapshot, summary), [snapshot, summary]);
   const report = useMemo(() => (snapshot ? formatReport(snapshot, summary) : ""), [snapshot, summary]);
 
-  const radar = snapshot?.radar ?? null;
   const pulse = snapshot?.pulse ?? null;
-  const radarRemainingSeries = useMemo(
-    () =>
-      radar
-        ? radar.samples
-            .map((sample) => sampleAvailableCredits(sample))
-            .filter((value): value is number => value !== null)
-        : [],
-    [radar],
-  );
-  const radarTrendLabel =
-    radar?.trend === "burning"
-      ? "in consumo"
-      : radar?.trend === "steady"
-        ? "stabile"
-        : radar?.trend === "exhausted"
-          ? "esaurito"
-          : "in raccolta";
 
   const copyReport = async () => {
     if (!report) return;
@@ -199,7 +177,6 @@ function CockpitPage() {
     setFlash(result === "started" ? "Report salvato." : "Salvataggio non riuscito.");
   };
 
-  const creditsPct = snapshot ? creditsUsedPercent(snapshot.cloud) : null;
   const onlineHosts = snapshot ? snapshot.hosts.filter((h) => h.status === "connected").length : 0;
   const storagePct =
     snapshot &&
@@ -209,8 +186,6 @@ function CockpitPage() {
       ? Math.round((snapshot.storage.usedBytes / (snapshot.storage.usedBytes + snapshot.storage.freeBytes)) * 100)
       : null;
   const liveTone = summary.errors > 0 ? C.error : summary.waiting > 0 ? C.warn : summary.active > 0 ? C.ok : C.ink;
-  const creditsColor =
-    creditsPct === null ? C.dim : creditsPct >= 100 ? ((snapshot?.cloud.extraCredits ?? 0) > 0 ? C.warn : C.error) : creditsPct >= 85 ? C.warn : C.ok;
   const statusColor = error ? C.error : loading ? C.warn : C.ok;
   const runningSeries = pulse?.runningSeries ?? [];
   const runningMax = Math.max(1, ...runningSeries);
@@ -235,7 +210,7 @@ function CockpitPage() {
         <PluginHeader
           eyebrow="// cloudroom noc · terminal 08"
           title="Cockpit"
-          subtitle="Sala controllo live. Crediti, host, storage e limiti. Eventi in Black Box."
+          subtitle="Sala controllo live. Thread, host, storage e limiti. Crediti in Credit Scope, eventi in Black Box."
           clock={formatClock(now)}
           statusColor={statusColor}
           statusPulse={!(loading || error)}
@@ -292,64 +267,48 @@ function CockpitPage() {
         ) : null}
         {loading && !snapshot ? (
           <div className="mt-4">
-            <LoadLine label="lettura nodo, crediti e host…" />
+            <LoadLine label="lettura nodo, thread e host…" />
           </div>
         ) : null}
 
         <section className="hx-hero-grid" aria-label="Panoramica">
           <HeroMetric
-            kicker="crediti disponibili · radar"
-            value={formatInt(radar?.remaining ?? null)}
-            unit="crediti"
-            tone={radar && radar.remaining !== null && radar.remaining <= 0 ? C.error : C.ink}
-            tag={`trend ${radarTrendLabel}`}
-            tagColor={radar?.trend === "burning" ? C.warn : radar?.trend === "exhausted" ? C.error : C.dim}
+            kicker="thread attivi · live"
+            value={String(summary.active)}
+            unit="thread"
+            tone={liveTone}
+            tag={
+              summary.errors > 0
+                ? `${summary.errors} errori`
+                : summary.waiting > 0
+                  ? `${summary.waiting} in attesa`
+                  : "live"
+            }
+            tagColor={summary.errors > 0 ? C.error : summary.waiting > 0 ? C.warn : C.ok}
             sub={
               <>
-                piano {formatInt(snapshot?.cloud.credits ?? null)} / {formatInt(snapshot?.cloud.creditsLimit ?? null)}
-                {creditsPct !== null ? ` usati · ${creditsPct}%` : ""}
-                {" · "}burn{" "}
-                <span style={{ color: radar?.burnPerHour ? C.warn : C.dim }}>
-                  {radar?.burnPerHour !== null && radar?.burnPerHour !== undefined ? `${formatInt(radar.burnPerHour)}/h` : "—"}
-                </span>
-                {" · "}esaurimento{" "}
-                <span style={{ color: radar?.etaHours !== null && radar?.etaHours !== undefined ? C.warn : C.dim }}>
-                  {radar?.trend === "exhausted"
-                    ? "esaurito"
-                    : radar?.etaHours !== null && radar?.etaHours !== undefined
-                      ? `~${formatDuration(radar.etaHours)}`
-                      : radar?.trend === "steady"
-                        ? "stabile"
-                        : radar?.trend === "burning"
-                          ? "calcolo…"
-                          : "in raccolta"}
-                </span>
-                {radar?.extraRemaining !== null &&
-                radar?.extraRemaining !== undefined &&
-                radar.extraRemaining > 0 &&
-                radar.remaining !== null &&
-                radar.extraRemaining !== radar.remaining
-                  ? ` · extra ${formatInt(radar.extraRemaining)}`
-                  : ""}
+                {summary.waiting} in attesa · {summary.errors} errori · {summary.done} conclusi · {summary.total} vivi
+                {" · "}limiti <span style={{ color: C.ink }}>{snapshot?.usage.length ?? 0}</span> fonti
+                {" · "}crediti in Credit Scope
               </>
             }
           >
-            {radarRemainingSeries.length > 0 ? (
+            {pulse && pulse.runningSeries.length > 0 ? (
               <Sparkline
-                values={radarRemainingSeries}
-                color={radar?.trend === "burning" ? C.warn : radar?.trend === "exhausted" ? C.error : C.ink}
+                values={pulse.runningSeries}
+                color={liveTone}
                 height={112}
-                ariaLabel="Sparkline crediti disponibili"
+                ariaLabel="Sparkline thread in esecuzione"
                 footLeft={
-                  radar?.windowMinutes
-                    ? `ultimi ${radar.windowMinutes} min · ${radar.sampleCount} campioni`
-                    : `${radar?.sampleCount ?? 0} campioni · finestra in raccolta`
+                  pulse.spanMinutes
+                    ? `ultimi ${pulse.spanMinutes} min · ${pulse.sampleCount} campioni`
+                    : `${pulse.sampleCount} campioni · finestra in raccolta`
                 }
               />
             ) : (
               <EmptyState
-                title="RADAR IN RACCOLTA"
-                message="Servono almeno 2 campioni (min 20s) per disegnare la curva crediti."
+                title="PULSE IN RACCOLTA"
+                message="Servono almeno 2 campioni (min 20s) per disegnare la curva dei thread."
                 command="room-cli cockpit status --json"
                 className="hx-m0 mt-2"
               />
@@ -754,7 +713,7 @@ function CockpitPage() {
           className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t pt-3 text-[9px] uppercase tracking-[0.16em]"
           style={{ borderColor: C.lineSoft, color: C.faint }}
         >
-          <span>cli: room-cli cockpit status --json</span>
+          <span>cli: room-cli cockpit status --json · crediti: room-cli scope status</span>
           <span>tasti: r aggiorna · ? help</span>
         </footer>
       </div>
