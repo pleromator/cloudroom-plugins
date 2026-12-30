@@ -25,7 +25,7 @@ Link setup condiviso (secret-free):
 ## Cosa viene sincronizzato
 
 - Impostazioni generali, preferenze UI, sidebar, modelli e scorciatoie
-- Tema attivo **Ambra CRT** e tema **Matrix** (inclusi nel plugin Cockpit)
+- Tema attivo **Ambra CRT** e tema **Matrix**, con boot, effetti e shell restyle (inclusi nel plugin Ambra Studio)
 - Plugin e relative impostazioni (es. Otto con seed `Otto`)
 - Script ambiente Cloud, thread access e nomi delle chiavi richieste
 
@@ -37,6 +37,7 @@ Plugin personali installati dai repo pubblici:
 - https://github.com/pleromator/room-plugin-mascot
 - https://github.com/pleromator/room-plugin-recon
 - https://github.com/pleromator/room-plugin-scope
+- https://github.com/pleromator/room-plugin-ambra-studio
 
 ## Cosa non viene copiato
 

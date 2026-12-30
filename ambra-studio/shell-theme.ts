@@ -1,9 +1,15 @@
 // Shell Ambra CRT — stile e decorazioni DOM per l'intera app Cloudroom.
-// Registrato come content script dal plugin Cockpit, attivo solo con il tema
-// plugin:cockpit:amber-crt selezionato (--theme-id = amber-crt).
-
-const BOOT_KEY = "hx-shell-boot-v2";
-const BOOT_MS = 2000;
+// Registrato come content script da Ambra Studio, attivo solo con il tema
+// plugin:ambra-studio:amber-crt selezionato (--theme-id = amber-crt).
+import {
+  CONFIG_EVENT,
+  CONFIG_STORAGE_KEY,
+  DEFAULT_CONFIG,
+  bootCssVars,
+  configFromValues,
+  matrixCssVars,
+  type AmbraConfig,
+} from "./shared/format";
 
 const CSS = `
 html[data-hx-shell="amber-crt"] {
@@ -77,15 +83,15 @@ html[data-hx-shell="amber-crt"] [data-testid="app-layout-content-shell"] {
   z-index: 0;
   width: 100%;
   height: 100%;
-  opacity: 0.17;
+  opacity: var(--hx-matrix-opacity, 0.17);
 }
 
-html[data-hx-shell="amber-crt"] .hx-bg-matrix {
+html[data-hx-shell="amber-crt"]:not([data-hx-matrix="off"]) .hx-bg-matrix {
   display: block;
 }
 
-html:not(.dark)[data-hx-shell="amber-crt"] .hx-bg-matrix {
-  opacity: 0.10;
+html:not(.dark)[data-hx-shell="amber-crt"]:not([data-hx-matrix="off"]) .hx-bg-matrix {
+  opacity: var(--hx-matrix-opacity-light, 0.10);
 }
 
 .hx-bg-vignette {
@@ -93,7 +99,7 @@ html:not(.dark)[data-hx-shell="amber-crt"] .hx-bg-matrix {
   background: radial-gradient(ellipse at center, transparent 58%, rgba(0, 0, 0, 0.46) 100%);
 }
 
-html[data-hx-shell="amber-crt"] .hx-bg-vignette {
+html[data-hx-shell="amber-crt"]:not([data-hx-vignette="off"]) .hx-bg-vignette {
   display: block;
 }
 
@@ -104,8 +110,12 @@ html[data-hx-shell="amber-crt"] .hx-bg-vignette {
   animation: hx-bg-flicker 6s infinite steps(60);
 }
 
-html[data-hx-shell="amber-crt"] .hx-bg-scanlines {
+html[data-hx-shell="amber-crt"]:not([data-hx-scanlines="off"]) .hx-bg-scanlines {
   display: block;
+}
+
+html[data-hx-shell="amber-crt"][data-hx-flicker="off"] .hx-bg-scanlines {
+  animation: none;
 }
 
 @keyframes hx-bg-flicker {
@@ -767,168 +777,6 @@ html[data-hx-shell="amber-crt"] [role="dialog"][aria-label="Set up Cloudroom"] b
   box-shadow: none !important;
 }
 
-/* --------------------------------------------------------------- boot */
-/* Sequenza CRT → Rail → Bloom: 2000 ms totali, una volta per sessione. */
-html[data-hx-shell="amber-crt"].hx-boot {
-  --hx-boot-rise: 5px;
-  --hx-boot-glow: 0.75;
-  --hx-boot-content-glow-a: 0.16;
-  --hx-boot-bright: 2;
-  --hx-boot-bloom-peak: 0.7;
-  --hx-boot-bloom-box: 0.72;
-  --hx-boot-bloom-a: 0.22;
-}
-
-.hx-boot-line,
-.hx-boot-bloom,
-.hx-boot-rail {
-  position: fixed;
-  pointer-events: none;
-  box-sizing: border-box;
-}
-
-.hx-boot-line {
-  left: 8%;
-  right: 8%;
-  top: 50%;
-  height: 3px;
-  z-index: 2147483003;
-  background: var(--primary, #ffbd45);
-  box-shadow: 0 0 26px 6px rgba(255, 189, 69, 0.85);
-  transform: translateY(-50%) scaleX(0.4);
-  animation: hx-boot-line 500ms linear 1 both;
-}
-
-@keyframes hx-boot-line {
-  0% { opacity: 0; transform: translateY(-50%) scaleX(0.4); }
-  40% { opacity: 1; transform: translateY(-50%) scaleX(1); }
-  100% { opacity: 0; transform: translateY(-50%) scaleX(1); }
-}
-
-.hx-boot-bloom {
-  inset: 0;
-  z-index: 2147483001;
-  opacity: 0;
-  background: radial-gradient(ellipse at 50% 50%, rgba(255, 189, 69, var(--hx-boot-bloom-a)), transparent 70%);
-  box-shadow: inset 0 0 60px 10px rgba(255, 189, 69, var(--hx-boot-bloom-box));
-  animation: hx-boot-bloom 900ms linear 200ms 1 both;
-}
-
-@keyframes hx-boot-bloom {
-  0% { opacity: 0; }
-  22% { opacity: var(--hx-boot-bloom-peak); }
-  66% { opacity: var(--hx-boot-bloom-peak); }
-  100% { opacity: 0; }
-}
-
-.hx-boot-rail {
-  top: calc(env(safe-area-inset-top, 0px) + 8px);
-  left: 12px;
-  right: 12px;
-  height: 14px;
-  z-index: 2147483002;
-  display: flex;
-  gap: 5px;
-  padding: 3px;
-  border: 1px solid var(--border, #3a3016);
-  background: #0d0e07;
-  opacity: 0;
-  animation: hx-boot-rail 1300ms linear 200ms 1 both;
-}
-
-@keyframes hx-boot-rail {
-  0% { opacity: 0; }
-  23% { opacity: 1; }
-  82% { opacity: 1; }
-  100% { opacity: 0; }
-}
-
-.hx-boot-rail i {
-  flex: 1;
-  background: #2a230e;
-  animation: hx-boot-seg 192ms linear 1 both;
-}
-
-@keyframes hx-boot-seg {
-  from { background: #2a230e; box-shadow: none; }
-  to { background: var(--primary, #ffbd45); box-shadow: 0 0 8px rgba(255, 189, 69, 0.55); }
-}
-
-.hx-boot-rail i:nth-child(1) { animation-delay: 500ms; }
-.hx-boot-rail i:nth-child(2) { animation-delay: 692ms; }
-.hx-boot-rail i:nth-child(3) { animation-delay: 885ms; }
-.hx-boot-rail i:nth-child(4) { animation-delay: 1077ms; }
-
-html.hx-boot[data-hx-shell="amber-crt"] #root {
-  transform-origin: 50% 50%;
-  animation: hx-boot-crt 600ms cubic-bezier(0.22, 0.8, 0.3, 1) 200ms 1 both;
-}
-
-@keyframes hx-boot-crt {
-  0% { opacity: 0; transform: scaleY(0.02); filter: brightness(var(--hx-boot-bright)); }
-  100% { opacity: 1; transform: scaleY(1); filter: brightness(1); }
-}
-
-html.hx-boot[data-hx-shell="amber-crt"] [data-sidebar="panel"] {
-  animation:
-    hx-boot-side 470ms cubic-bezier(0.22, 0.8, 0.3, 1) 930ms 1 both,
-    hx-boot-side-glow 400ms linear 1400ms 1 both;
-}
-
-@keyframes hx-boot-side {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes hx-boot-side-glow {
-  from { box-shadow: inset 0 0 0 2px rgba(255, 189, 69, var(--hx-boot-glow)); }
-  to { box-shadow: inset 0 0 0 2px rgba(255, 189, 69, 0); }
-}
-
-html.hx-boot[data-hx-shell="amber-crt"] [data-testid="app-layout-content-shell"] {
-  animation:
-    hx-boot-content 530ms cubic-bezier(0.22, 0.8, 0.3, 1) 1070ms 1 both,
-    hx-boot-content-glow 300ms linear 1600ms 1 both;
-}
-
-@keyframes hx-boot-content {
-  from { opacity: 0; transform: translateY(var(--hx-boot-rise)); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes hx-boot-content-glow {
-  from { box-shadow: inset 0 0 20px rgba(255, 189, 69, var(--hx-boot-content-glow-a)); }
-  to { box-shadow: inset 0 0 20px rgba(255, 189, 69, 0); }
-}
-
-@media (max-width: 767px) {
-  html[data-hx-shell="amber-crt"].hx-boot {
-    --hx-boot-rise: 4px;
-    --hx-boot-glow: 0.5;
-    --hx-boot-content-glow-a: 0.12;
-    --hx-boot-bright: 1.4;
-    --hx-boot-bloom-peak: 0.55;
-    --hx-boot-bloom-box: 0.55;
-    --hx-boot-bloom-a: 0.16;
-  }
-  .hx-boot-line { left: 12%; right: 12%; height: 2px; }
-  .hx-boot-rail {
-    top: calc(env(safe-area-inset-top, 0px) + 4px);
-    left: 0;
-    right: 0;
-    height: 5px;
-    padding: 0;
-    gap: 2px;
-    border: 0;
-    background: transparent;
-  }
-  .hx-boot-rail i { animation-duration: 257ms; }
-  .hx-boot-rail i:nth-child(1) { animation-delay: 500ms; }
-  .hx-boot-rail i:nth-child(2) { animation-delay: 757ms; }
-  .hx-boot-rail i:nth-child(3) { animation-delay: 1013ms; }
-  .hx-boot-rail i:nth-child(4) { display: none; }
-}
-
 /* --------------------------------------------------------------- motion */
 @media (prefers-reduced-motion: reduce) {
   html[data-hx-shell="amber-crt"] *,
@@ -943,6 +791,16 @@ html.hx-boot[data-hx-shell="amber-crt"] [data-testid="app-layout-content-shell"]
 `;
 
 type ContentScriptContext = { signal: AbortSignal };
+
+function readStoredConfig(): AmbraConfig {
+  try {
+    const raw = window.localStorage.getItem(CONFIG_STORAGE_KEY);
+    if (!raw) return DEFAULT_CONFIG;
+    return configFromValues(JSON.parse(raw));
+  } catch {
+    return DEFAULT_CONFIG;
+  }
+}
 
 const LANG_MAP: Record<string, string> = {
   typescript: "TS",
@@ -1048,10 +906,8 @@ export function mountShellTheme(context: ContentScriptContext): () => void {
 
   let raf = 0;
   let disposed = false;
+  let currentConfig = readStoredConfig();
   const pending = new Set<Element>();
-  let booted = false;
-  let bootNodes: HTMLElement[] = [];
-  let bootTimer: number | undefined;
 
   // Sfondo animato: matrix rain + scanline + vignetta, tutto in palette ambra.
   const bgCanvas = document.createElement("canvas");
@@ -1151,60 +1007,44 @@ export function mountShellTheme(context: ContentScriptContext): () => void {
   window.addEventListener("resize", onMatrixResize);
   reduceMotion.addEventListener("change", onMotionChange);
 
-  const clearBoot = () => {
-    if (bootTimer !== undefined) {
-      window.clearTimeout(bootTimer);
-      bootTimer = undefined;
-    }
-    for (const node of bootNodes) node.remove();
-    bootNodes = [];
-    root.classList.remove("hx-boot");
-    root.classList.add("hx-boot-done");
-  };
-
-  const maybeBoot = () => {
-    if (booted || disposed) return;
-    if (root.getAttribute("data-hx-shell") !== "amber-crt") return;
-    booted = true;
-    try {
-      if (reduceMotion.matches || window.sessionStorage.getItem(BOOT_KEY) === "1") {
-        root.classList.add("hx-boot-done");
-        return;
-      }
-      window.sessionStorage.setItem(BOOT_KEY, "1");
-    } catch {
-      // sessionStorage può non essere disponibile: boot una sola volta comunque.
-    }
-    root.classList.add("hx-boot");
-    const line = document.createElement("div");
-    line.className = "hx-boot-line";
-    line.setAttribute("aria-hidden", "true");
-    const bloom = document.createElement("div");
-    bloom.className = "hx-boot-bloom";
-    bloom.setAttribute("aria-hidden", "true");
-    const rail = document.createElement("div");
-    rail.className = "hx-boot-rail";
-    rail.setAttribute("aria-hidden", "true");
-    for (let i = 0; i < 4; i++) rail.append(document.createElement("i"));
-    document.body.append(line, bloom, rail);
-    bootNodes = [line, bloom, rail];
-    bootTimer = window.setTimeout(clearBoot, BOOT_MS + 50);
-  };
-
   const syncTheme = () => {
     if (disposed) return;
     const themeId = getComputedStyle(root).getPropertyValue("--theme-id").trim();
-    if (themeId === "amber-crt") {
+    if (themeId === "amber-crt" && currentConfig.shellEnabled) {
       if (root.getAttribute("data-hx-shell") !== "amber-crt") root.setAttribute("data-hx-shell", "amber-crt");
-      maybeBoot();
-      syncMatrix(true);
+      syncMatrix(currentConfig.matrixRain);
     } else {
-      const wasAmber = root.getAttribute("data-hx-shell") === "amber-crt";
       root.removeAttribute("data-hx-shell");
-      if (wasAmber || booted || root.classList.contains("hx-boot")) clearBoot();
       syncMatrix(false);
     }
   };
+
+  const applyConfigToRoot = (config: AmbraConfig) => {
+    if (disposed) return;
+    currentConfig = config;
+    const vars = {
+      ...bootCssVars(config.bootDurationMs),
+      ...matrixCssVars(config.matrixOpacity),
+    };
+    for (const [key, value] of Object.entries(vars)) root.style.setProperty(key, value);
+    root.dataset.hxBoot = config.bootEnabled ? "on" : "off";
+    root.dataset.hxBootWordmark = config.bootWordmark ? "on" : "off";
+    root.dataset.hxScanlines = config.scanlines ? "on" : "off";
+    root.dataset.hxFlicker = config.flicker ? "on" : "off";
+    root.dataset.hxVignette = config.vignette ? "on" : "off";
+    root.dataset.hxMatrix = config.matrixRain ? "on" : "off";
+    syncTheme();
+  };
+
+  const onConfigEvent = (event: Event) => {
+    applyConfigToRoot(configFromValues((event as CustomEvent<unknown>).detail));
+  };
+  const onStorage = (event: StorageEvent) => {
+    if (event.key !== CONFIG_STORAGE_KEY) return;
+    applyConfigToRoot(readStoredConfig());
+  };
+  window.addEventListener(CONFIG_EVENT, onConfigEvent);
+  window.addEventListener("storage", onStorage);
 
   const flush = () => {
     raf = 0;
@@ -1275,12 +1115,19 @@ export function mountShellTheme(context: ContentScriptContext): () => void {
       if (raf) window.cancelAnimationFrame(raf);
       stopMatrixTimer();
       window.removeEventListener("resize", onMatrixResize);
+      window.removeEventListener(CONFIG_EVENT, onConfigEvent);
+      window.removeEventListener("storage", onStorage);
       reduceMotion.removeEventListener("change", onMotionChange);
       bgCanvas.remove();
       bgVignette.remove();
       bgScanlines.remove();
-      clearBoot();
       root.removeAttribute("data-hx-shell");
+      for (const attr of ["hxBoot", "hxBootWordmark", "hxScanlines", "hxFlicker", "hxVignette", "hxMatrix"]) {
+        delete (root.dataset as Record<string, string | undefined>)[attr];
+      }
+      for (const key of Object.keys({ ...bootCssVars(DEFAULT_CONFIG.bootDurationMs), ...matrixCssVars(DEFAULT_CONFIG.matrixOpacity) })) {
+        root.style.removeProperty(key);
+      }
       style.remove();
       for (const attr of ["data-hx-lang", "data-hx-code-header", "data-hx-tool", "data-hx-empty"]) {
         document.querySelectorAll(`[${attr}]`).forEach((el) => el.removeAttribute(attr));
@@ -1289,7 +1136,7 @@ export function mountShellTheme(context: ContentScriptContext): () => void {
     { once: true },
   );
 
-  syncTheme();
+  applyConfigToRoot(currentConfig);
   decorateSubtree(document);
 
   return () => {

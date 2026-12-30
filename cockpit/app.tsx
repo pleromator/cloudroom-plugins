@@ -28,7 +28,6 @@ import {
   type LiveSummary,
 } from "./shared/format";
 import { UI as C, UI_CSS, TermButton, PanelHeader, PluginHeader, Banner, HeroMetric, Sparkline, SegmentedBar, SegmentedMeter, EmptyState, ErrorBox, LoadLine, StatusStrip, ShortcutHelp, useHotkeys, useBootOnce } from "./shared/ui";
-import { mountShellTheme } from "./shell-theme";
 
 function levelColor(level: CockpitLevel): string {
   if (level === "error") return C.error;
@@ -770,9 +769,5 @@ export default definePluginApp((app) => {
     icon: "ChartColumn",
     path: "cockpit",
     component: CockpitPage,
-  });
-  app.contentScripts.register({
-    id: "amber-crt-shell",
-    mount: mountShellTheme,
   });
 });

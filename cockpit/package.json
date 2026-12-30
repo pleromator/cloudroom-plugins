@@ -1,6 +1,6 @@
 {
   "name": "room-plugin-cockpit",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "engines": {
     "room": ">=225.0",
@@ -8,34 +8,12 @@
   },
   "room": {
     "name": "Cockpit",
-    "description": "NOC live per Cloudroom: thread, host, storage, crediti, radar e limiti provider. Include il tema Ambra CRT.",
+    "description": "NOC live per Cloudroom: thread, host, storage, crediti, radar e limiti provider.",
     "branding": {
       "icon": "ChartColumn"
     },
     "server": "./server.ts",
-    "app": "./app.tsx",
-    "themes": [
-      {
-        "id": "amber-crt",
-        "name": "Ambra CRT",
-        "description": "Terminale ambra su nero: la palette di Otto, estesa a tutto Cloudroom.",
-        "css": "./themes/amber-crt.css",
-        "codeTheme": {
-          "dark": "github-dark",
-          "light": "github-light"
-        }
-      },
-      {
-        "id": "matrix",
-        "name": "Matrix",
-        "description": "Monocromo ambra Pip-Boy / Fallout CRT.",
-        "css": "./themes/matrix.css",
-        "codeTheme": {
-          "dark": "github-dark",
-          "light": "github-light"
-        }
-      }
-    ]
+    "app": "./app.tsx"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
